@@ -77,12 +77,13 @@ jobs:
       - name: Start backend
         working-directory: apps/backend
         run: |
-          nohup pnpm exec medusa develop > backend.log 2>&1 &
+          # Log outside the app folder: medusa develop watches it and would restart on every write.
+          nohup pnpm exec medusa develop > "$RUNNER_TEMP/backend.log" 2>&1 &
           for i in $(seq 1 90); do
             curl -sf http://localhost:9000/health && exit 0
             sleep 2
           done
-          cat backend.log
+          tail -100 "$RUNNER_TEMP/backend.log"
           exit 1
 
       - name: Storefront env
@@ -103,12 +104,12 @@ jobs:
       - name: Start storefront
         working-directory: apps/storefront
         run: |
-          nohup pnpm start > storefront.log 2>&1 &
+          nohup pnpm start > "$RUNNER_TEMP/storefront.log" 2>&1 &
           for i in $(seq 1 30); do
             curl -sf http://localhost:8000 > /dev/null && exit 0
             sleep 2
           done
-          cat storefront.log
+          tail -100 "$RUNNER_TEMP/storefront.log"
           exit 1
 
       - name: Install Playwright browser
@@ -126,6 +127,6 @@ jobs:
           name: playwright-results
           path: |
             apps/storefront/test-results
-            apps/backend/backend.log
-            apps/storefront/storefront.log
+            ${{ runner.temp }}/backend.log
+            ${{ runner.temp }}/storefront.log
           retention-days: 7
