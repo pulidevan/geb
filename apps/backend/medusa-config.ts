@@ -38,9 +38,18 @@ const redisModules = redisUrl
     ]
   : []
 
+const databaseDriverOptions: Record<string, unknown> = process.env.DATABASE_SOCKET
+  ? { connection: { host: process.env.DATABASE_SOCKET } }
+  : process.env.DATABASE_SSL === "true"
+    ? { connection: { ssl: { rejectUnauthorized: false } } }
+    : {}
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
+    // On Cloud Run, Cloud SQL is reached over its unix socket (DATABASE_SOCKET=/cloudsql/<connection>),
+    // which needs no TLS. The ORM ignores ?host= in the URL, so the socket is passed explicitly too.
+    databaseDriverOptions,
     redisUrl,
     http: {
       storeCors: process.env.STORE_CORS!,
@@ -51,7 +60,8 @@ module.exports = defineConfig({
     },
   },
   admin: {
-    backendUrl: process.env.MEDUSA_BACKEND_URL || "http://localhost:9000",
+    // The admin is served by the backend itself, so "/" works everywhere.
+    backendUrl: process.env.MEDUSA_BACKEND_URL || "/",
   },
   modules: [...redisModules],
 })

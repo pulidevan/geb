@@ -12,7 +12,7 @@ const COPY: Record<string, string> = {
   "winter-layers": "Heavyweight hoodies, corduroy and beanies for when the fog rolls in.",
 }
 
-type Props = { params: Promise<{ handle: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }
+type Props = { params: Promise<{ handle: string }> }
 
 export async function generateStaticParams() {
   return (await listCollections()).map((c) => ({ handle: c.handle }))
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function CollectionPage({ params, searchParams }: Props) {
+export default async function CollectionPage({ params }: Props) {
   const { handle } = await params
   const [collections, products] = await Promise.all([listCollections(), listProducts()])
   const collection = collections.find((c) => c.handle === handle)
@@ -41,7 +41,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   return (
     <>
       <CollectionHeader title={collection.title} blurb={COPY[handle]} crumbs={[{ name: "Collections", href: "/shop" }, { name: collection.title, href: `/collections/${handle}` }]} />
-      <ProductListing products={inCollection(products, handle)} searchParams={await searchParams} basePath={`/collections/${handle}`} />
+      <ProductListing products={inCollection(products, handle)} />
     </>
   )
 }

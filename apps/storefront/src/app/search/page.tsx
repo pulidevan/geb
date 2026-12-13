@@ -12,7 +12,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <CollectionHeader title={q ? `“${q}”` : "Search"} blurb={q ? undefined : "Type something in the search bar up top."} crumbs={[{ name: "Search", href: "/search" }]} />
-      {q && <ProductListing products={results} searchParams={params} basePath={`/search?q=${encodeURIComponent(q)}`} />}
+      {q && <ProductListing products={results} />}
     </>
   )
 }

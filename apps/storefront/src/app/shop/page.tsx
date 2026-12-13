@@ -11,12 +11,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/shop" },
 }
 
-export default async function ShopPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function ShopPage() {
   const products = await listProducts()
   return (
     <>
       <CollectionHeader title="Shop all" blurb="Twenty styles, seven colours, zero filler." crumbs={[{ name: "Shop all", href: "/shop" }]} />
-      <ProductListing products={products} searchParams={await searchParams} basePath="/shop" />
+      <ProductListing products={products} />
       <section className="gutter mx-auto max-w-[1280px] pt-section text-[13px] leading-[1.6] text-muted">
         <h2 className="label mb-2 text-ink">Streetwear, made in India</h2>
         <p className="max-w-[72ch]">
