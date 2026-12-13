@@ -1,0 +1,36 @@
+{
+  "name": "geb",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "start": "turbo start",
+    "lint": "turbo lint",
+    "test": "turbo test",
+    "typecheck": "turbo typecheck",
+    "backend:dev": "turbo dev --filter=@geb/backend",
+    "backend:seed": "pnpm --filter @geb/backend seed",
+    "storefront:dev": "turbo dev --filter=@geb/storefront",
+    "e2e": "pnpm --filter @geb/storefront e2e"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/react": "^19.3.3",
+      "@types/react-dom": "^19.3.0",
+      "tsconfig-paths": "^4.2.0"
+    }
+  },
+  "devDependencies": {
+    "@medusajs/eslint-plugin": "2.23.2",
+    "eslint": "^9.39.4",
+    "jiti": "^2.7.0",
+    "prettier": "^3.2.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "turbo": "^2.0.14"
+  }
+}

@@ -1,0 +1,131 @@
+name: CI
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+    branches: [main, staging]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Typecheck, build and e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: geb
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/geb
+      PGPASSWORD: postgres
+      NEXT_TELEMETRY_DISABLED: "1"
+      MEDUSA_DISABLE_TELEMETRY: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Backend env (throwaway CI secrets)
+        working-directory: apps/backend
+        run: |
+          cat > .env <<EOF
+          DATABASE_URL=$DATABASE_URL
+          REDIS_URL=redis://localhost:6379
+          STORE_CORS=http://localhost:8000
+          ADMIN_CORS=http://localhost:9000
+          AUTH_CORS=http://localhost:9000,http://localhost:8000
+          JWT_SECRET=$(openssl rand -hex 32)
+          COOKIE_SECRET=$(openssl rand -hex 32)
+          AUTH_MFA_ENCRYPTION_KEY=$(openssl rand -hex 32)
+          EOF
+
+      - name: Migrate and seed
+        working-directory: apps/backend
+        run: pnpm exec medusa db:migrate
+
+      - name: Start backend
+        working-directory: apps/backend
+        run: |
+          nohup pnpm exec medusa develop > backend.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -sf http://localhost:9000/health && exit 0
+            sleep 2
+          done
+          cat backend.log
+          exit 1
+
+      - name: Storefront env
+        working-directory: apps/storefront
+        run: |
+          PK=$(psql -h localhost -U postgres -d geb -Atc "select token from api_key where type='publishable' limit 1")
+          cat > .env.local <<EOF
+          MEDUSA_BACKEND_URL=http://localhost:9000
+          NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=$PK
+          NEXT_PUBLIC_SITE_URL=http://localhost:8000
+          NEXT_PUBLIC_WHATSAPP_NUMBER=919999999999
+          EOF
+
+      - name: Build storefront
+        working-directory: apps/storefront
+        run: pnpm build
+
+      - name: Start storefront
+        working-directory: apps/storefront
+        run: |
+          nohup pnpm start > storefront.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8000 > /dev/null && exit 0
+            sleep 2
+          done
+          cat storefront.log
+          exit 1
+
+      - name: Install Playwright browser
+        working-directory: apps/storefront
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End-to-end tests (390px phone + desktop)
+        working-directory: apps/storefront
+        run: pnpm e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: |
+            apps/storefront/test-results
+            apps/backend/backend.log
+            apps/storefront/storefront.log
+          retention-days: 7

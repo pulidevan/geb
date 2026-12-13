@@ -1,0 +1,22 @@
+# Local infrastructure for GEB. Postgres 16 + Redis 7.
+# Meilisearch is optional: Phase 1 uses Medusa's built-in Postgres search provider.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: geb
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+  meilisearch:
+    image: getmeili/meilisearch:v1.12
+    profiles: ["search"]
+    environment:
+      MEILI_MASTER_KEY: dev-master-key
+    ports: ["7700:7700"]
+volumes:
+  pgdata:

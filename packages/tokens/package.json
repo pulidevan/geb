@@ -1,0 +1,15 @@
+{
+  "name": "@geb/tokens",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GEB design tokens (W3C format) compiled to a Tailwind v4 theme and a typed JS export",
+  "type": "module",
+  "exports": {
+    "./theme.css": "./src/theme.css",
+    "./tokens.json": "./geb.tokens.json",
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}

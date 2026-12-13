@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "!apps/backend/.medusa/**"
+
+# pnpm 10.x
+onlyBuiltDependencies:
+  - "@medusajs/telemetry"
+  - "@swc/core"
+  - "esbuild"
+  - "sharp"

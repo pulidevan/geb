@@ -1,0 +1,239 @@
+{
+  "$description": "GEB design system – tokens and component specs taken from the GEB Store and Admin UI canvas. Token format follows the W3C Design Tokens ($value / $type) so it imports into Tokens Studio, Style Dictionary or Tailwind config.",
+  "meta": {
+    "name": "GEB",
+    "version": "1.0.0",
+    "updated": "2026-12-13",
+    "look": "Bold streetwear: off-white ground, near-black ink, one signal-orange accent, heavy uppercase display type, flat surfaces, no gradients",
+    "platforms": ["storefront-mobile-390", "admin-desktop-1440"]
+  },
+  "color": {
+    "base": {
+      "ink": { "$value": "#111111", "$type": "color", "$description": "Primary text, primary buttons, dark sections, admin sidebar" },
+      "ground": { "$value": "#F4F2EE", "$type": "color", "$description": "Page background (off-white)" },
+      "surface": { "$value": "#FFFFFF", "$type": "color", "$description": "Cards, inputs, panels" },
+      "white": { "$value": "#FFFFFF", "$type": "color" }
+    },
+    "neutral": {
+      "ink-soft": { "$value": "#33312D", "$type": "color", "$description": "Long-form body text on light" },
+      "muted": { "$value": "#5C5A55", "$type": "color", "$description": "Secondary text, captions (passes 4.5:1 on ground)" },
+      "subtle": { "$value": "#8A8780", "$type": "color", "$description": "Disabled text, swatch outlines, inactive dots" },
+      "line": { "$value": "#DAD6CE", "$type": "color", "$description": "Borders, dividers, input outlines" },
+      "line-panel": { "$value": "#E4E0D8", "$type": "color", "$description": "Admin panel borders, table header rule" },
+      "line-soft": { "$value": "#EFECE6", "$type": "color", "$description": "Table row rules, list dividers in admin" },
+      "tile": { "$value": "#E9E6DF", "$type": "color", "$description": "Product image tile, neutral chips, progress tracks" },
+      "tile-deep": { "$value": "#CFCBC3", "$type": "color", "$description": "Tile behind light-coloured products; muted text on dark" },
+      "table-head": { "$value": "#FAF9F6", "$type": "color", "$description": "Admin table header background" }
+    },
+    "dark": {
+      "surface": { "$value": "#1E1E1E", "$type": "color", "$description": "Inputs and stat tiles on dark sections" },
+      "line": { "$value": "#33312D", "$type": "color", "$description": "Borders and dividers on dark" },
+      "line-strong": { "$value": "#5C5A55", "$type": "color", "$description": "Input borders on dark" },
+      "text": { "$value": "#F4F2EE", "$type": "color" },
+      "text-muted": { "$value": "#CFCBC3", "$type": "color" }
+    },
+    "accent": {
+      "signal": { "$value": "#FF5A1F", "$type": "color", "$description": "Brand accent: CTAs on dark, badges, cart count, today's bar, active timeline dot. Always pair with ink text, never white" },
+      "signal-ring": { "$value": "#FFE0D2", "$type": "color", "$description": "Glow ring around the active step" },
+      "signal-wash": { "$value": "#FFF7F2", "$type": "color", "$description": "Selected or flagged table row" }
+    },
+    "feedback": {
+      "success": { "$value": "#1F7A4D", "$type": "color", "$description": "Savings, checks, on-switches, WhatsApp button" },
+      "success-bg": { "$value": "#EAF3EE", "$type": "color" },
+      "success-text": { "$value": "#1F5C3C", "$type": "color" },
+      "warning-bg": { "$value": "#FFF1E8", "$type": "color", "$description": "COD, NDR, low stock chips and notices" },
+      "warning-text": { "$value": "#7A2E00", "$type": "color" },
+      "discount-text": { "$value": "#B23A00", "$type": "color", "$description": "% off, low stock numbers, destructive text buttons" },
+      "info-bg": { "$value": "#E7EEF9", "$type": "color", "$description": "In transit, pickup booked" },
+      "info-text": { "$value": "#1D3E73", "$type": "color" },
+      "overlay": { "$value": "rgba(17,17,17,0.45)", "$type": "color", "$description": "Bottom-sheet scrim" }
+    },
+    "product-swatch": {
+      "black": { "$value": "#111111", "$type": "color" },
+      "bone": { "$value": "#D9D1C2", "$type": "color" },
+      "signal": { "$value": "#FF5A1F", "$type": "color" },
+      "navy": { "$value": "#22314F", "$type": "color" },
+      "olive": { "$value": "#5B6340", "$type": "color" },
+      "rust": { "$value": "#9A3F1E", "$type": "color" },
+      "ash": { "$value": "#8A8780", "$type": "color" }
+    }
+  },
+  "font": {
+    "family": {
+      "display": { "$value": "'Archivo Black', sans-serif", "$type": "fontFamily", "$description": "Headlines, prices in stats, wordmark. Always uppercase for headings" },
+      "body": { "$value": "Inter, sans-serif", "$type": "fontFamily" },
+      "mono": { "$value": "ui-monospace, monospace", "$type": "fontFamily", "$description": "SKUs, codes" }
+    },
+    "weight": {
+      "regular": { "$value": 400, "$type": "fontWeight" },
+      "medium": { "$value": 500, "$type": "fontWeight" },
+      "semibold": { "$value": 600, "$type": "fontWeight" },
+      "bold": { "$value": 700, "$type": "fontWeight" }
+    },
+    "import": "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap"
+  },
+  "typography": {
+    "display-hero": { "$type": "typography", "$value": { "fontFamily": "{font.family.display}", "fontSize": "56px", "lineHeight": 0.92, "letterSpacing": "-0.01em", "textTransform": "uppercase" }, "$description": "Home hero" },
+    "display-xl": { "$type": "typography", "$value": { "fontFamily": "{font.family.display}", "fontSize": "40px", "lineHeight": 0.95, "letterSpacing": "-0.01em", "textTransform": "uppercase" }, "$description": "Login heading" },
+    "display-l": { "$type": "typography", "$value": { "fontFamily": "{font.family.display}", "fontSize": "32px", "lineHeight": 1.0, "letterSpacing": "-0.01em", "textTransform": "uppercase" }, "$description": "Admin page title; mobile collection title uses 34px" },
+    "display-m": { "$type": "typography", "$value": { "fontFamily": "{font.family.display}", "fontSize": "28px", "lineHeight": 1.05, "letterSpacing": "-0.01em", "textTransform": "uppercase" }, "$description": "Product title, KPI values (26–28px)" },
+    "display-s": { "$type": "typography", "$value": { "fontFamily": "{font.family.display}", "fontSize": "24px", "lineHeight": 1.1, "letterSpacing": "-0.01em", "textTransform": "uppercase" }, "$description": "Section headings on mobile (22–24px)" },
+    "wordmark": { "$type": "typography", "$value": { "fontFamily": "{font.family.display}", "fontSize": "30px", "lineHeight": 1.0 }, "$description": "GEB logo text, 26px on inner pages" },
+    "price-l": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontSize": "24px", "fontWeight": 700, "lineHeight": 1.2 } },
+    "title": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontSize": "16px", "fontWeight": 700, "lineHeight": 1.3 }, "$description": "Panel and card titles" },
+    "body-l": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontSize": "15px", "fontWeight": 400, "lineHeight": 1.5 } },
+    "body": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontSize": "14px", "fontWeight": 400, "lineHeight": 1.45 } },
+    "body-strong": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontSize": "14px", "fontWeight": 600, "lineHeight": 1.3 }, "$description": "Product names, list items" },
+    "small": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontSize": "13px", "fontWeight": 400, "lineHeight": 1.45 } },
+    "caption": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontSize": "12px", "fontWeight": 400, "lineHeight": 1.4 } },
+    "micro": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontSize": "11px", "fontWeight": 600, "lineHeight": 1.2 }, "$description": "Fit labels and badges on product tiles only" },
+    "eyebrow": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontSize": "12px", "fontWeight": 700, "letterSpacing": "0.12em", "textTransform": "uppercase" }, "$description": "Kicker above headings, ticker uses 0.04em" },
+    "label": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontSize": "13px", "fontWeight": 700, "letterSpacing": "0.06em", "textTransform": "uppercase" }, "$description": "Option group labels: Size, Colour, Check delivery" },
+    "table-head": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontSize": "12px", "fontWeight": 600, "lineHeight": 1.3 } }
+  },
+  "space": {
+    "1": { "$value": "4px", "$type": "dimension" },
+    "2": { "$value": "6px", "$type": "dimension" },
+    "3": { "$value": "8px", "$type": "dimension" },
+    "4": { "$value": "10px", "$type": "dimension" },
+    "5": { "$value": "12px", "$type": "dimension" },
+    "6": { "$value": "16px", "$type": "dimension" },
+    "7": { "$value": "20px", "$type": "dimension" },
+    "8": { "$value": "24px", "$type": "dimension" },
+    "9": { "$value": "28px", "$type": "dimension" },
+    "10": { "$value": "32px", "$type": "dimension" },
+    "11": { "$value": "36px", "$type": "dimension" },
+    "12": { "$value": "40px", "$type": "dimension" },
+    "gutter-mobile": { "$value": "16px", "$type": "dimension", "$description": "Left/right page padding on mobile" },
+    "gutter-admin": { "$value": "32px", "$type": "dimension" },
+    "section-gap": { "$value": "36px", "$type": "dimension", "$description": "Between home page sections" },
+    "card-gap": { "$value": "12px", "$type": "dimension", "$description": "Product grid column gap; row gap 16–20px" }
+  },
+  "radius": {
+    "xs": { "$value": "4px", "$type": "dimension", "$description": "Badges on tiles" },
+    "sm": { "$value": "6px", "$type": "dimension", "$description": "Product tiles, inputs, size buttons" },
+    "md": { "$value": "8px", "$type": "dimension", "$description": "Banners, admin buttons, selectable rows" },
+    "lg": { "$value": "12px", "$type": "dimension", "$description": "Cards and admin panels (checkout cards 10px)" },
+    "sheet": { "$value": "14px", "$type": "dimension", "$description": "Top corners of bottom sheets" },
+    "pill": { "$value": "999px", "$type": "dimension", "$description": "Primary buttons, chips, category pills" }
+  },
+  "border": {
+    "default": { "$value": "1px solid #DAD6CE", "$type": "border" },
+    "strong": { "$value": "1px solid #111111", "$type": "border", "$description": "Secondary button outline" },
+    "selected": { "$value": "2px solid #111111", "$type": "border", "$description": "Selected option, size, payment method" },
+    "accent": { "$value": "2px solid #FF5A1F", "$type": "border", "$description": "KPI tile needing attention" },
+    "dashed": { "$value": "1px dashed #111111", "$type": "border", "$description": "Offer and coupon notices" }
+  },
+  "shadow": {
+    "fab": { "$value": "0 4px 12px rgba(0,0,0,0.2)", "$type": "shadow", "$description": "Only the floating WhatsApp button. Everything else is flat" }
+  },
+  "size": {
+    "touch-min": { "$value": "44px", "$type": "dimension", "$description": "Minimum hit area for every control" },
+    "button-primary": { "$value": "52px", "$type": "dimension", "$description": "Storefront CTA height (54–56px for checkout)" },
+    "button-admin": { "$value": "40px", "$type": "dimension", "$description": "Admin toolbar buttons (36px inside tables)" },
+    "input": { "$value": "46px", "$type": "dimension", "$description": "46–48px on storefront, 40px in admin" },
+    "otp-cell": { "$value": "56px", "$type": "dimension" },
+    "icon": { "$value": "22px", "$type": "dimension", "$description": "Header icons; 18px inline; stroke 2 on a 24 viewBox" },
+    "avatar": { "$value": "36px", "$type": "dimension", "$description": "56px on profile headers" },
+    "swatch": { "$value": "44px", "$type": "dimension", "$description": "Colour swatch button; 12px dots on cards" }
+  },
+  "layout": {
+    "mobile-width": { "$value": "390px", "$type": "dimension" },
+    "admin-page-width": { "$value": "1440px", "$type": "dimension" },
+    "admin-sidebar": { "$value": "232px", "$type": "dimension", "$description": "flex: 1 1 232px; stacks above content on narrow screens" },
+    "admin-content-min": { "$value": "560px", "$type": "dimension", "$description": "flex: 999 1 560px" },
+    "product-grid": { "$value": "2 columns on mobile, tile height 214px", "$type": "other" },
+    "kpi-grid": { "$value": "repeat(auto-fit, minmax(170px, 1fr))", "$type": "other" }
+  },
+  "motion": {
+    "duration-fast": { "$value": "150ms", "$type": "duration", "$description": "Hover, toggle knob" },
+    "duration-base": { "$value": "250ms", "$type": "duration", "$description": "Drawers and bottom sheets" },
+    "easing": { "$value": [0.2, 0, 0, 1], "$type": "cubicBezier" }
+  },
+  "component": {
+    "button": {
+      "primary": { "background": "{color.base.ink}", "color": "{color.base.ground}", "radius": "{radius.pill}", "height": "52px", "fontSize": "15px", "fontWeight": 700, "usage": "Main action on light screens: Buy now, Checkout, Pay" },
+      "accent": { "background": "{color.accent.signal}", "color": "{color.base.ink}", "radius": "{radius.pill}", "height": "48–56px", "fontWeight": 700, "usage": "Main action on dark sections: Shop the drop, Get OTP, Join" },
+      "secondary": { "background": "transparent", "color": "{color.base.ink}", "border": "2px solid #111111", "radius": "{radius.pill}", "height": "52px", "fontWeight": 700, "usage": "Add to cart, Load more" },
+      "ghost-dark": { "background": "transparent", "color": "{color.dark.text}", "border": "1px solid #5C5A55", "radius": "{radius.pill}", "usage": "Secondary action on dark" },
+      "admin": {
+        "background": "{color.base.surface}", "color": "{color.base.ink}", "border": "{border.default}", "radius": "{radius.md}", "height": "40px", "fontSize": "13px", "fontWeight": 600,
+        "variants": {
+          "primary": { "background": "#111111", "color": "#F4F2EE" },
+          "accent": { "background": "#FF5A1F", "color": "#111111" },
+          "danger-text": { "color": "#B23A00" }
+        }
+      },
+      "icon": { "size": "44px", "iconSize": "22px", "background": "none", "requires": "aria-label" }
+    },
+    "chip": {
+      "base": { "fontSize": "12px", "fontWeight": 700, "padding": "3px 8px", "radius": "{radius.pill}", "whiteSpace": "nowrap" },
+      "variants": {
+        "neutral": { "background": "{color.neutral.tile}", "color": "{color.base.ink}" },
+        "success": { "background": "{color.feedback.success-bg}", "color": "{color.feedback.success-text}", "usage": "Paid, In stock, Active, Shipped" },
+        "warning": { "background": "{color.feedback.warning-bg}", "color": "{color.feedback.warning-text}", "usage": "COD, NDR, Low stock" },
+        "info": { "background": "{color.feedback.info-bg}", "color": "{color.feedback.info-text}", "usage": "In transit, Pickup booked" },
+        "solid": { "background": "{color.base.ink}", "color": "{color.base.ground}", "usage": "Delivered, Sold out, tiers" }
+      }
+    },
+    "filter-pill": { "height": "40–44px", "padding": "0 16px", "radius": "{radius.pill}", "fontSize": "14px", "fontWeight": 600, "default": { "border": "{border.default}" }, "active": { "background": "#111111", "color": "#F4F2EE" } },
+    "badge-tile": { "fontSize": "11px", "fontWeight": 700, "padding": "3px 7px", "radius": "{radius.xs}", "variants": { "fit": { "background": "#F4F2EE" }, "promo": { "background": "#FF5A1F", "textTransform": "uppercase" } } },
+    "input": {
+      "light": { "height": "46px", "background": "#FFFFFF", "border": "{border.default}", "radius": "{radius.sm}", "padding": "0 12px", "fontSize": "15px", "label": "12px / 600 / muted, above the field" },
+      "dark": { "height": "48px", "background": "{color.dark.surface}", "border": "1px solid #5C5A55", "color": "{color.dark.text}" },
+      "otp": { "cells": 6, "size": "56px", "fontSize": "22px", "fontWeight": 700, "gap": "8px" }
+    },
+    "size-selector": {
+      "columns": 7, "height": "46px", "radius": "{radius.sm}",
+      "default": { "background": "#FFFFFF", "border": "{border.default}" },
+      "selected": { "background": "#111111", "color": "#F4F2EE", "border": "{border.selected}" },
+      "soldOut": { "background": "#E9E6DF", "color": "#8A8780", "textDecoration": "line-through", "action": "Notify me link" }
+    },
+    "colour-swatch": { "size": "44px", "radius": "50%", "padding": "3px", "selectedRing": "2px solid #111111", "innerOutline": "1px solid #8A8780" },
+    "radio-card": { "minHeight": "58px", "radius": "{radius.md}", "default": { "border": "{border.default}", "background": "#FFFFFF" }, "selected": { "border": "{border.selected}", "background": "{color.base.ground}" }, "usage": "Payment methods" },
+    "toggle": { "width": "46px", "height": "28px", "knob": "22px", "on": "{color.feedback.success}", "off": "{color.neutral.subtle}", "role": "switch" },
+    "product-card": {
+      "tile": { "height": "210–214px", "background": "{color.neutral.tile}", "radius": "{radius.sm}" },
+      "overlays": ["fit badge top-left", "wishlist heart top-right", "promo badge bottom-left"],
+      "body": ["colour dots", "name 14/600", "price 14/700 + MRP struck 12 muted + % off 12/600 discount-text", "rating 12 muted"],
+      "gap": "6px"
+    },
+    "price-block": { "price": "{typography.price-l}", "mrp": "15px, struck, muted, prefixed MRP", "discount": "14px / 700 / discount-text", "taxNote": "Inclusive of all taxes, 12px muted" },
+    "card": { "background": "#FFFFFF", "radius": "{radius.lg}", "padding": "16px" },
+    "panel-admin": { "background": "#FFFFFF", "border": "1px solid #E4E0D8", "radius": "{radius.lg}", "padding": "20px" },
+    "kpi-tile": { "extends": "panel-admin", "padding": "16px", "label": "13px muted", "value": "{typography.display-m}", "delta": "12px / 600, success for up, discount-text for bad" },
+    "table": {
+      "structure": "plain <table>, thead + tbody, border-collapse: separate",
+      "header": { "background": "{color.neutral.table-head}", "font": "{typography.table-head}", "color": "{color.neutral.muted}", "padding": "10px 12px", "rule": "1px solid #E4E0D8" },
+      "cell": { "padding": "12px", "fontSize": "14px", "rule": "1px solid #EFECE6" },
+      "rowSelected": "{color.accent.signal-wash}",
+      "numbers": "right-aligned"
+    },
+    "promo-ticker": { "background": "#111111", "color": "#F4F2EE", "font": "12px / 600 / uppercase / 0.04em", "padding": "9px 16px" },
+    "header-mobile": { "height": "52px", "layout": "icons left, wordmark centre, account and cart right", "border": "bottom 1px #DAD6CE", "cartCount": "17px circle, signal bg, ink text" },
+    "sidebar-admin": { "background": "#111111", "width": "232px", "item": { "height": "40px", "radius": "{radius.md}", "color": "#CFCBC3", "fontSize": "14px" }, "active": { "background": "#F4F2EE", "color": "#111111", "fontWeight": 700 }, "countBadge": "signal bg, ink text" },
+    "sticky-buy-bar": { "position": "bottom", "background": "#F4F2EE", "border": "top 1px #DAD6CE", "padding": "12px 16px 20px", "buttons": "secondary + primary, equal width" },
+    "bottom-sheet": { "scrim": "{color.feedback.overlay}", "background": "#F4F2EE", "radius": "14px 14px 0 0", "padding": "20px 16px 24px" },
+    "progress": { "height": "6px", "track": "#E9E6DF", "fill": "#1F7A4D (free shipping) or #FF5A1F (loyalty)", "radius": "3px" },
+    "timeline": { "dot": "14px", "done": "#111111", "current": "#FF5A1F with 4px #FFE0D2 ring", "pending": "2px outline #DAD6CE", "connector": "2px" },
+    "notice": { "radius": "{radius.sm}", "padding": "10px 12px", "fontSize": "13px", "variants": { "success": "success-bg / success-text", "warning": "warning-bg / warning-text", "offer": "dashed ink border" } },
+    "fab-whatsapp": { "size": "56px", "background": "#1F7A4D", "icon": "white", "shadow": "{shadow.fab}" }
+  },
+  "icon": {
+    "style": "Outline, stroke-width 2, round-free square ends, 24×24 viewBox, currentColor",
+    "set": ["menu", "search", "account", "cart", "heart", "close", "back", "arrow-right", "filter", "check", "truck", "card", "exchange", "lock", "pin", "star", "chat", "hanger"],
+    "rule": "No emoji. Decorative icons get aria-hidden; icon-only buttons get aria-label"
+  },
+  "illustration": {
+    "product-placeholder": "Flat T-shirt silhouette (SVG path) in the product colour on a tile background, until real photos are added",
+    "tshirt-path": "M30 18 L40 12 Q50 22 60 12 L70 18 L90 32 L81 46 L72 40 L72 90 L28 90 L28 40 L19 46 L10 32 Z"
+  },
+  "rules": {
+    "contrast": "Text 4.5:1 minimum. Signal orange always carries ink (#111) text, never white",
+    "accent-budget": "One signal-orange element per view region: a CTA, a badge or a highlight, not all three",
+    "headings": "Display headings are uppercase Archivo Black; body copy is sentence case Inter",
+    "prices": "Show price, struck MRP, % off and 'Inclusive of all taxes' together; INR with Indian grouping (₹1,84,320)",
+    "touch": "Every control at least 44px",
+    "surfaces": "Flat: no gradients, no shadows except the WhatsApp button"
+  }
+}
