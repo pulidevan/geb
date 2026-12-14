@@ -18,7 +18,12 @@ WORKDIR /repo/apps/storefront
 RUN pnpm build
 
 FROM node:24-slim
-ENV NODE_ENV=production PORT=8080 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
+ARG MEDUSA_BACKEND_URL
+ENV NODE_ENV=production \
+    PORT=8080 \
+    HOSTNAME=0.0.0.0 \
+    NEXT_TELEMETRY_DISABLED=1 \
+    MEDUSA_BACKEND_URL=$MEDUSA_BACKEND_URL
 WORKDIR /app
 COPY --from=build /repo/apps/storefront/.next/standalone ./
 COPY --from=build /repo/apps/storefront/.next/static ./apps/storefront/.next/static

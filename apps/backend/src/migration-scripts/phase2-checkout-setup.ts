@@ -30,8 +30,10 @@ export default async function phase2CheckoutSetup({
   }
 
   const desiredProviders = ["pp_system_default", "pp_razorpay_razorpay", "pp_cod_cod"]
-  const currentProviders = new Set(
-    (india.payment_providers ?? []).map((p: any) => String(p.id))
+  const currentProviders = new Set<string>(
+    ((india.payment_providers as Array<{ id: string }> | undefined) ?? []).map(
+      (p) => String(p.id)
+    )
   )
   const missingProviders = desiredProviders.filter((id) => !currentProviders.has(id))
 
