@@ -92,3 +92,89 @@ test.describe("collection page", () => {
     await expect(page.getByText(/this page left the chat/i)).toBeVisible()
   })
 })
+
+function randomIndianMobile(): string {
+  const nineDigits = String(Math.floor(100_000_000 + Math.random() * 899_999_999))
+  return `9${nineDigits}`
+}
+
+test.describe("phase 2: phone OTP auth, checkout, payments & tracking", () => {
+  test("signs up / signs in with phone OTP and signs out", async ({ page }) => {
+    const mobile = randomIndianMobile()
+    await page.goto("/account")
+    await page.getByLabel("Indian mobile number").fill(mobile)
+    await page.getByTestId("send-otp-btn").click()
+
+    const otp = (await page.getByTestId("account-dev-otp").textContent())?.trim() ?? ""
+    expect(otp).toMatch(/^[0-9]{6}$/)
+
+    await page.getByLabel("6-digit OTP").fill(otp)
+    await page.getByTestId("verify-otp-btn").click()
+
+    await expect(page.getByText("My GEB Account")).toBeVisible()
+    await expect(page.getByText(`+91${mobile}`).first()).toBeVisible()
+
+    await page.getByTestId("sign-out-btn").click()
+    await expect(page.getByRole("heading", { name: /sign in with your phone/i })).toBeVisible()
+  })
+
+  test("prepaid Razorpay checkout, confirmation and guest order tracking", async ({ page }) => {
+    const mobile = randomIndianMobile()
+    await page.goto("/products/heavy-loopback-hoodie")
+    await page.getByRole("radio", { name: /^XL$/ }).click()
+    await page.getByRole("button", { name: "Buy now" }).first().click()
+
+    await expect(page).toHaveURL(/\/checkout$/)
+    await page.getByLabel(/mobile number/i).fill(mobile)
+    await page.getByLabel(/full name/i).fill("Aarav Sharma")
+    await page.getByLabel(/pin code/i).fill("560038")
+    await expect(page.getByLabel(/city \/ town/i)).toHaveValue("Bengaluru")
+    await page.getByLabel(/flat, house no/i).fill("42, 12th Main, Indiranagar")
+
+    await page.getByTestId("place-order-btn").click()
+    const gatewayDialog = page.getByRole("dialog", { name: /razorpay test checkout/i })
+    await expect(gatewayDialog).toBeVisible()
+    await gatewayDialog.getByTestId("approve-test-payment").click()
+
+    await expect(page).toHaveURL(/\/checkout\/confirmation\/order_/)
+    await expect(page.getByText("Order locked in")).toBeVisible()
+    await expect(page.getByText("Paid · Razorpay")).toBeVisible()
+
+    await page.getByRole("link", { name: /track order/i }).first().click()
+    await expect(page).toHaveURL(/\/track\?order=GEB-/)
+    await expect(page.getByText("Order placed")).toBeVisible()
+    await expect(page.getByText("Packing at Bengaluru warehouse")).toBeVisible()
+  })
+
+  test("COD checkout with OTP confirmation and silent account creation", async ({ page }) => {
+    const mobile = randomIndianMobile()
+    await page.goto("/products/chai-break-oversized-tee")
+    await page.getByRole("radio", { name: /^M$/ }).click()
+    await page.getByRole("button", { name: "Buy now" }).first().click()
+
+    await expect(page).toHaveURL(/\/checkout$/)
+    await page.getByLabel(/mobile number/i).fill(mobile)
+    await page.getByLabel(/full name/i).fill("Riya Nair")
+    await page.getByLabel(/pin code/i).fill("400001")
+    await expect(page.getByLabel(/city \/ town/i)).toHaveValue("Mumbai")
+    await page.getByLabel(/flat, house no/i).fill("18 Marine Drive")
+
+    await page.getByRole("radio", { name: /cash on delivery/i }).click()
+    await page.getByTestId("place-order-btn").click()
+
+    const codDialog = page.getByRole("dialog", { name: /confirm cash on delivery/i })
+    await expect(codDialog).toBeVisible()
+    const codOtp = (await codDialog.getByTestId("cod-dev-otp").textContent())?.trim() ?? ""
+    expect(codOtp).toMatch(/^[0-9]{6}$/)
+
+    await codDialog.getByPlaceholder("000000").fill(codOtp)
+    await codDialog.getByTestId("confirm-cod-otp-btn").click()
+
+    await expect(page).toHaveURL(/\/checkout\/confirmation\/order_/)
+    await expect(page.getByText("Cash on Delivery · OTP Verified")).toBeVisible()
+
+    await page.goto("/account")
+    await expect(page.getByText("My GEB Account")).toBeVisible()
+    await expect(page.getByRole("tab", { name: /orders \(1\)/i })).toBeVisible()
+  })
+})

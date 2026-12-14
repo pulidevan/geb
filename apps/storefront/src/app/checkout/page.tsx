@@ -1,16 +1,15 @@
 import type { Metadata } from "next"
-import { Placeholder } from "@/components/layout/placeholder"
+import { CheckoutForm } from "@/components/checkout/checkout-form"
+import { getCheckoutInitData } from "@/lib/data/checkout"
 
-export const metadata: Metadata = { title: "Checkout", robots: { index: false } }
+export const metadata: Metadata = {
+  title: "Checkout",
+  robots: { index: false },
+}
 
-/** Phase 2: one-page checkout with phone OTP, address + pincode autofill, Razorpay (UPI/cards/netbanking/EMI) and COD with OTP. */
-export default function CheckoutPage() {
-  return (
-    <Placeholder
-      eyebrow="Checkout"
-      title="Almost there"
-      body="Checkout with UPI, cards and cash on delivery opens in the next release. Your bag is saved on this device until then."
-      cta={{ label: "Keep shopping", href: "/shop" }}
-    />
-  )
+export const dynamic = "force-dynamic"
+
+export default async function CheckoutPage() {
+  const init = await getCheckoutInitData()
+  return <CheckoutForm init={init} />
 }

@@ -1,4 +1,4 @@
-import { loadEnv, defineConfig } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules, defineConfig, loadEnv } from "@medusajs/framework/utils"
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
 
@@ -63,5 +63,47 @@ module.exports = defineConfig({
     // The admin is served by the backend itself, so "/" works everywhere.
     backendUrl: process.env.MEDUSA_BACKEND_URL || "/",
   },
-  modules: [...redisModules],
+  modules: [
+    ...redisModules,
+    {
+      resolve: "./src/modules/phone-otp",
+    },
+    {
+      resolve: "@medusajs/medusa/auth",
+      dependencies: [Modules.CACHE, ContainerRegistrationKeys.LOGGER],
+      options: {
+        mfa: { encryption_key: process.env.AUTH_MFA_ENCRYPTION_KEY },
+        providers: [
+          {
+            resolve: "@medusajs/medusa/auth-emailpass",
+            id: "emailpass",
+          },
+          {
+            resolve: "./src/modules/phone-otp-auth",
+            id: "phone-otp",
+          },
+        ],
+      },
+    },
+    {
+      resolve: "@medusajs/medusa/payment",
+      options: {
+        providers: [
+          {
+            resolve: "./src/modules/payment-razorpay",
+            id: "razorpay",
+            options: {
+              keyId: process.env.RAZORPAY_KEY_ID,
+              keySecret: process.env.RAZORPAY_KEY_SECRET,
+              webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET,
+            },
+          },
+          {
+            resolve: "./src/modules/payment-cod",
+            id: "cod",
+          },
+        ],
+      },
+    },
+  ],
 })

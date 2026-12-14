@@ -22,6 +22,7 @@ type CartContextValue = {
   update: (lineId: string, quantity: number) => Promise<void>
   changeSize: (lineId: string, variantId: string, quantity: number) => Promise<void>
   applyCode: (code: string) => Promise<boolean>
+  refresh: () => Promise<void>
   clearError: () => void
 }
 
@@ -75,6 +76,10 @@ export function CartProvider({ freeShippingThreshold, children }: { freeShipping
         await run(() => changeLineSize(lineId, variantId, quantity))
       },
       applyCode: (code) => run(() => applyPromoCode(code)),
+      refresh: async () => {
+        const next = await getCart().catch(() => null)
+        setCart(next)
+      },
       clearError: () => setError(null),
     }),
     [cart, open, pending, error, freeShippingThreshold, run]

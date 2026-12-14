@@ -1,16 +1,28 @@
 import type { Metadata } from "next"
-import { Placeholder } from "@/components/layout/placeholder"
+import { AccountClient } from "@/components/account/account-client"
+import { getCurrentCustomer } from "@/lib/data/auth"
+import { listProducts } from "@/lib/data/catalog"
+import { getMyOrders } from "@/lib/data/orders"
 
-export const metadata: Metadata = { title: "Account", robots: { index: false } }
+export const metadata: Metadata = {
+  title: "Account",
+  robots: { index: false },
+}
 
-/** Phase 2: phone OTP login (MSG91), email magic link, Google; orders, addresses, wishlist, sizes, wallet. */
-export default function AccountPage() {
+export const dynamic = "force-dynamic"
+
+export default async function AccountPage() {
+  const [customer, catalog] = await Promise.all([
+    getCurrentCustomer(),
+    listProducts(),
+  ])
+  const orders = customer ? await getMyOrders() : []
+
   return (
-    <Placeholder
-      eyebrow="Account"
-      title="Log in with your phone"
-      body="OTP login, order history, saved sizes and store credit arrive in the next release."
-      cta={{ label: "Back to shopping", href: "/" }}
+    <AccountClient
+      initialCustomer={customer}
+      initialOrders={orders}
+      catalog={catalog}
     />
   )
 }

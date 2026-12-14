@@ -78,7 +78,7 @@ export default async function initial_data_seed({ container }: { container: Medu
           countries: ["in"],
           automatic_taxes: true,
           is_tax_inclusive: true,
-          payment_providers: ["pp_system_default"],
+          payment_providers: ["pp_system_default", "pp_razorpay_razorpay", "pp_cod_cod"],
           metadata: DEFAULT_REGION_STORE_POLICIES,
         },
       ],
@@ -179,6 +179,19 @@ export default async function initial_data_seed({ container }: { container: Medu
         prices: [
           { currency_code: "inr", amount: 149 },
           { region_id: region.id, amount: 149 },
+        ],
+        rules: storeRules,
+      },
+      {
+        name: "Cash on Delivery Fee",
+        price_type: "flat",
+        provider_id: "manual_manual",
+        service_zone_id: fulfillmentSet.service_zones[0].id,
+        shipping_profile_id: shippingProfile.id,
+        type: { label: "COD Handling", description: "Cash on Delivery handling fee.", code: "cod_fee" },
+        prices: [
+          { currency_code: "inr", amount: DEFAULT_REGION_STORE_POLICIES.cod_fee },
+          { region_id: region.id, amount: DEFAULT_REGION_STORE_POLICIES.cod_fee },
         ],
         rules: storeRules,
       },

@@ -1,16 +1,40 @@
 import type { Metadata } from "next"
-import { Placeholder } from "@/components/layout/placeholder"
+import { TrackOrderClient } from "@/components/order/track-order-client"
+import { trackOrderAction } from "@/lib/data/orders"
 
-export const metadata: Metadata = { title: "Track your order" }
+export const metadata: Metadata = {
+  title: "Track your order",
+}
 
-/** Phase 3: order ID + phone lookup, Shiprocket timeline, courier link. */
-export default function TrackPage() {
+export const dynamic = "force-dynamic"
+
+export default async function TrackPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ order?: string; phone?: string }>
+}) {
+  const sp = await searchParams
+  const orderRef = sp.order?.trim() ?? ""
+  const phone = sp.phone?.replace(/\D/g, "").slice(-10) ?? ""
+
+  let initialOrder = null
+  let initialError = null
+
+  if (orderRef && phone.length === 10) {
+    const res = await trackOrderAction(orderRef, phone)
+    if (res.ok) {
+      initialOrder = res.order
+    } else {
+      initialError = res.error
+    }
+  }
+
   return (
-    <Placeholder
-      eyebrow="Track order"
-      title="Where's my stuff?"
-      body="Order tracking by order ID and phone number goes live with shipping. Need help now? Ping us on WhatsApp."
-      cta={{ label: "Shop the drop", href: "/collections/new-drops" }}
+    <TrackOrderClient
+      initialOrderRef={orderRef}
+      initialPhone={phone}
+      initialOrder={initialOrder}
+      initialError={initialError}
     />
   )
 }

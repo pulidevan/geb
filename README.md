@@ -4,8 +4,8 @@ A mobile-first D2C apparel store for India. This monorepo contains:
 
 | Path | What it is |
 | --- | --- |
-| `apps/backend` | Medusa v2 commerce engine (Node, PostgreSQL 16, Redis) with Medusa Admin at `/app` |
-| `apps/storefront` | Next.js 16 App Router storefront, Tailwind v4, built to the GEB design system |
+| `apps/backend` | Medusa v2 commerce engine (Node, PostgreSQL 16, Redis) with Medusa Admin at `/app`, phone OTP auth (`MSG91` + test fallback), Razorpay & COD payment providers |
+| `apps/storefront` | Next.js 16 App Router storefront, Tailwind v4, built to the GEB design system (Home, PLP, PDP, Cart, Checkout, Account, Order Tracking) |
 | `packages/tokens` | GEB design tokens (`geb.tokens.json`, W3C format) compiled to a Tailwind theme |
 
 ## Requirements
@@ -50,7 +50,15 @@ pnpm exec playwright install chromium
 pnpm e2e                         # needs backend :9000 and storefront :8000 running
 ```
 
-The suite runs every test on a 390 px phone and on desktop: home, PDP price block, sold-out and Notify me, pincode check, size chart, cart (add, quantity, FIRST10, remove), filters and 404.
+The suite runs every test on a 390 px phone and on desktop: home, PDP price block, sold-out and Notify me, pincode check, size chart, cart (add, quantity, FIRST10, remove), filters, 404, phone OTP sign-in/sign-out, prepaid Razorpay checkout + order confirmation + guest order tracking, and COD checkout with OTP confirmation + silent account creation.
+
+## Phase 2 integrations (MSG91 & Razorpay)
+
+Both integrations run out-of-the-box locally, in CI, and on staging with automatic dev/test fallbacks when credentials are omitted in `apps/backend/.env`:
+
+- **Phone OTP (`MSG91_AUTH_KEY`, `MSG91_OTP_TEMPLATE_ID`):** 6-digit OTPs with 5-minute expiry, 30-second resend cooldown, max 5 requests/hour per number, and max 5 verification attempts stored in the `phone_otp` Postgres module. When `MSG91_AUTH_KEY` is unset, `/store/auth/otp/send` returns `test_mode: true` with `dev_otp` and the UI surfaces a test-mode OTP notice.
+- **Razorpay (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`):** registered as `pp_razorpay_razorpay` with HMAC-SHA256 payment and webhook (`POST /hooks/payment/razorpay_razorpay`) signature verification, plus Refunds API support. When keys are unset, checkout opens the built-in Razorpay Test Checkout sheet.
+- **Cash on Delivery (`pp_cod_cod`):** adds the region's `cod_fee` (₹49 default), enforces serviceable PIN circles and `cod_max_order_value` (₹10,000 default), requires a verified mobile OTP before authorization, and silently creates/links the customer account.
 
 ## Design tokens
 
