@@ -8,6 +8,7 @@ import { formatINR } from "@/lib/format"
 import { stockForColour, variantFor, type GebProduct } from "@/lib/product"
 import { WHATSAPP_NUMBER } from "@/lib/medusa"
 import { useCart } from "../cart/cart-provider"
+import { useAiConcierge } from "../concierge/ai-concierge"
 import { Button } from "../ui/button"
 import { Chip, Notice } from "../ui/chip"
 import { Icon, WhatsAppGlyph } from "../ui/icon"
@@ -38,6 +39,7 @@ export function ProductDetail({
 }) {
   const router = useRouter()
   const { add, pending, error } = useCart()
+  const { setProductContext, openStylist } = useAiConcierge()
   const { has, toggle } = useWishlist()
   const [colour, setColour] = useState(product.colours[0]?.name ?? "")
   const [size, setSize] = useState<string | null>(product.sizes.length === 1 ? product.sizes[0] : null)
@@ -67,6 +69,18 @@ export function ProductDetail({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    setProductContext({
+      productHandle: product.handle,
+      productTitle: product.title,
+      fit: product.fit,
+      gsm: product.gsm,
+      selectedColour: colour,
+      selectedSize: size,
+    })
+    return () => setProductContext(null)
+  }, [product.handle, product.title, product.fit, product.gsm, colour, size, setProductContext])
 
   useEffect(() => {
     const el = actionsRef.current
@@ -250,14 +264,35 @@ export function ProductDetail({
               <Icon name="heart" filled={saved} />
             </button>
           </div>
-          <a
-            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hi GEB, I'd like to order ${product.title} (${colour}) internationally.`)}`}
-            target="_blank"
-            rel="noopener"
-            className="inline-flex h-touch items-center gap-2 text-[13px] font-semibold underline underline-offset-2"
-          >
-            <WhatsAppGlyph size={18} /> Ordering from outside India? Chat with us
-          </a>
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              data-testid="pdp-ask-stylist"
+              onClick={() =>
+                openStylist({
+                  context: {
+                    productHandle: product.handle,
+                    productTitle: product.title,
+                    fit: product.fit,
+                    gsm: product.gsm,
+                    selectedColour: colour,
+                    selectedSize: size,
+                  },
+                })
+              }
+              className="inline-flex h-touch items-center gap-1.5 rounded-pill border border-ink bg-surface px-4 text-[13px] font-bold hover:bg-ink hover:text-ground"
+            >
+              <Icon name="sparkle" size={16} /> Ask AI Stylist about size &amp; styling
+            </button>
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hi GEB, I'd like to order ${product.title} (${colour}) internationally.`)}`}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex h-touch items-center gap-2 text-[13px] font-semibold underline underline-offset-2"
+            >
+              <WhatsAppGlyph size={18} /> Ordering from outside India? Chat with us
+            </a>
+          </div>
         </div>
 
         <PincodeCheck freeShippingThreshold={freeShippingThreshold} codFee={codFee} price={variant?.price ?? product.price} />

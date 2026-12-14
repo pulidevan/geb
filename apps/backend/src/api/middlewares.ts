@@ -6,6 +6,7 @@ import {
   validateAndTransformQuery,
 } from "@medusajs/framework/http"
 import { AdminOpsActionBodySchema } from "./admin/geb-ops/actions/route"
+import { AskConciergeBodySchema } from "./store/ai/concierge/route"
 import { SendOtpBodySchema } from "./store/auth/otp/send/route"
 import { VerifyOtpBodySchema } from "./store/auth/otp/verify/route"
 import { BackInStockBodySchema } from "./store/back-in-stock/route"
@@ -106,6 +107,16 @@ export default defineMiddlewares({
           allowUnauthenticated: true,
         }),
         validateAndTransformBody(CreateReviewBodySchema),
+      ],
+    },
+    {
+      method: ["POST"],
+      matcher: "/store/ai/concierge",
+      middlewares: [
+        authenticate("customer", ["bearer", "session"], {
+          allowUnauthenticated: true,
+        }),
+        validateAndTransformBody(AskConciergeBodySchema),
       ],
     },
     {

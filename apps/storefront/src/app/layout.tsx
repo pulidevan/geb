@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next"
 import { Archivo_Black, Inter } from "next/font/google"
 import { CartDrawer } from "@/components/cart/cart-drawer"
 import { CartProvider } from "@/components/cart/cart-provider"
+import { AiConciergeProvider } from "@/components/concierge/ai-concierge"
 import { Footer, WhatsAppFab } from "@/components/layout/footer"
 import { Header, type NavItem } from "@/components/layout/header"
 import { PromoTicker } from "@/components/layout/promo-ticker"
@@ -54,12 +55,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
         <CartProvider freeShippingThreshold={policies.free_shipping_threshold}>
           <WishlistProvider>
-            <PromoTicker />
-            <Header nav={nav} />
-            <main id="main">{children}</main>
-            <Footer />
-            <WhatsAppFab />
-            <CartDrawer />
+            <AiConciergeProvider>
+              <PromoTicker />
+              <Header nav={nav} />
+              <main id="main">{children}</main>
+              <Footer />
+              <WhatsAppFab />
+              <CartDrawer />
+            </AiConciergeProvider>
           </WishlistProvider>
         </CartProvider>
       </body>

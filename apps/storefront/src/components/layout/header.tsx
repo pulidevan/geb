@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { useCart } from "../cart/cart-provider"
+import { useAiConcierge } from "../concierge/ai-concierge"
 import { IconButton } from "../ui/button"
 import { Icon } from "../ui/icon"
 import { Sheet } from "../ui/sheet"
@@ -14,6 +15,7 @@ const POPULAR = ["oversized tee", "cargo", "hoodie", "linen shirt"]
 
 export function Header({ nav, compact = false }: { nav: NavItem[]; compact?: boolean }) {
   const { cart, setOpen } = useCart()
+  const { openStylist } = useAiConcierge()
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const router = useRouter()
@@ -47,6 +49,17 @@ export function Header({ nav, compact = false }: { nav: NavItem[]; compact?: boo
         </Link>
 
         <div className="flex items-center">
+          <button
+            type="button"
+            data-testid="open-ai-stylist"
+            aria-label="Open GEB AI Stylist"
+            onClick={() => openStylist()}
+            className="mr-1 inline-flex h-9 items-center gap-1.5 rounded-pill border border-line bg-surface px-3 text-[12px] font-bold hover:border-ink"
+          >
+            <Icon name="sparkle" size={15} />
+            <span className="hidden sm:inline">AI Stylist</span>
+            <span className="sm:hidden">AI</span>
+          </button>
           <IconButton aria-label="Account" onClick={() => router.push("/account")}>
             <Icon name="account" />
           </IconButton>

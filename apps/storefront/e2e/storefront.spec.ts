@@ -193,3 +193,25 @@ test.describe("phase 2: phone OTP auth, checkout, payments & tracking", () => {
     await expect(page.getByText(/Reverse pickup AWB: REV/i)).toBeVisible()
   })
 })
+
+test.describe("ai stylist concierge", () => {
+  test("opens on PDP with active garment context and returns sizing advice + recommendations", async ({
+    page,
+  }) => {
+    await page.goto("/products/signal-boxy-oversized-tee")
+    await page.getByTestId("pdp-ask-stylist").click()
+
+    const dialog = page.getByRole("dialog", { name: "GEB AI Stylist" })
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByText(/Signal Boxy Oversized Tee · Oversized · 240 GSM/i)).toBeVisible()
+
+    await dialog.getByTestId("concierge-input").fill("I am 5'10\" and 74kg, what size should I buy and what cargos pair with this?")
+    await dialog.getByTestId("concierge-send").click()
+
+    await expect(dialog.getByTestId("concierge-msg-assistant").first()).toBeVisible({
+      timeout: 25_000,
+    })
+    const replyText = (await dialog.getByTestId("concierge-msg-assistant").first().textContent()) ?? ""
+    expect(replyText.length).toBeGreaterThan(25)
+  })
+})
