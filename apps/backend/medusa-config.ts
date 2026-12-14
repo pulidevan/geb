@@ -69,6 +69,9 @@ module.exports = defineConfig({
       resolve: "./src/modules/phone-otp",
     },
     {
+      resolve: "./src/modules/geb-ops",
+    },
+    {
       resolve: "@medusajs/medusa/auth",
       dependencies: [Modules.CACHE, ContainerRegistrationKeys.LOGGER],
       options: {

@@ -46,6 +46,12 @@ export type OrderSummaryView = {
   }
   shipping_method_label: string
   estimated_delivery: string
+  shipment?: {
+    courier: string
+    awb: string
+    status: string
+    tracking_url: string | null
+  } | null
   items: OrderLineView[]
   item_subtotal: number
   discount_total: number

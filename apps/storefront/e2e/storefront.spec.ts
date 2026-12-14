@@ -140,6 +140,14 @@ test.describe("phase 2: phone OTP auth, checkout, payments & tracking", () => {
     await expect(page.getByText("Order locked in")).toBeVisible()
     await expect(page.getByText("Paid · Razorpay")).toBeVisible()
 
+    // Verify GST Tax Invoice page renders GSTIN, HSN and tax split
+    await page.getByRole("link", { name: /download gst tax invoice/i }).click()
+    await expect(page).toHaveURL(/\/orders\/order_.*\/invoice$/)
+    await expect(page.getByRole("heading", { name: "TAX INVOICE" })).toBeVisible()
+    await expect(page.getByText(/29AABCG2026K1Z5/)).toBeVisible()
+    await page.getByRole("link", { name: /back to order summary/i }).click()
+    await expect(page).toHaveURL(/\/checkout\/confirmation\/order_/)
+
     await page.getByRole("link", { name: /track order/i }).first().click()
     await expect(page).toHaveURL(/\/track\?order=GEB-/)
     await expect(page.getByText("Order placed")).toBeVisible()
@@ -176,5 +184,12 @@ test.describe("phase 2: phone OTP auth, checkout, payments & tracking", () => {
     await page.goto("/account")
     await expect(page.getByText("My GEB Account")).toBeVisible()
     await expect(page.getByRole("tab", { name: /orders \(1\)/i })).toBeVisible()
+
+    // Book a self-serve size exchange with automatic reverse pickup AWB
+    await page.getByTestId("start-return-btn").first().click()
+    const retDialog = page.getByRole("dialog", { name: /return or exchange/i })
+    await expect(retDialog).toBeVisible()
+    await retDialog.getByTestId("submit-return-btn").click()
+    await expect(page.getByText(/Reverse pickup AWB: REV/i)).toBeVisible()
   })
 })

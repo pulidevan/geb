@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { AccountClient } from "@/components/account/account-client"
 import { getCurrentCustomer } from "@/lib/data/auth"
 import { listProducts } from "@/lib/data/catalog"
+import { getCustomerHub } from "@/lib/data/hub"
 import { getMyOrders } from "@/lib/data/orders"
 
 export const metadata: Metadata = {
@@ -16,12 +17,15 @@ export default async function AccountPage() {
     getCurrentCustomer(),
     listProducts(),
   ])
-  const orders = customer ? await getMyOrders() : []
+  const [orders, hub] = customer
+    ? await Promise.all([getMyOrders(), getCustomerHub()])
+    : [[], null]
 
   return (
     <AccountClient
       initialCustomer={customer}
       initialOrders={orders}
+      initialHub={hub}
       catalog={catalog}
     />
   )

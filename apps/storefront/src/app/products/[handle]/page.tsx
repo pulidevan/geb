@@ -3,8 +3,10 @@ import { notFound } from "next/navigation"
 import { Breadcrumbs } from "@/components/plp/collection-header"
 import { ProductDetail } from "@/components/product/product-detail"
 import { ProductRail } from "@/components/product/product-rail"
+import { ProductReviewsSection } from "@/components/product/product-reviews"
 import { RecentlyViewed } from "@/components/product/recently-viewed"
 import { getPolicies, getProduct, inCollection, listProducts } from "@/lib/data/catalog"
+import { listProductReviews } from "@/lib/data/hub"
 import { SITE_URL } from "@/lib/medusa"
 
 export const revalidate = 300
@@ -32,7 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { handle } = await params
-  const [product, all, policies] = await Promise.all([getProduct(handle), listProducts(), getPolicies()])
+  const [product, all, policies, liveReviews] = await Promise.all([
+    getProduct(handle),
+    listProducts(),
+    getPolicies(),
+    listProductReviews(handle),
+  ])
   if (!product) {
     notFound()
   }
@@ -86,44 +93,17 @@ export default async function ProductPage({ params }: Props) {
           returnWindowDays={policies.return_window_days}
         />
       </div>
-      <ReviewSummary rating={product.rating} count={product.reviewCount} fit={product.fit} />
+      <ProductReviewsSection
+        productHandle={product.handle}
+        productTitle={product.title}
+        seedRating={product.rating}
+        seedCount={product.reviewCount}
+        fit={product.fit}
+        initialReviews={liveReviews}
+      />
       <ProductRail title="Complete the look" products={completeTheLook} />
       <ProductRail title="You might also like" products={sameCollection.length ? sameCollection : inCollection(all, "fastest-selling")} />
       <RecentlyViewed current={product.handle} all={all} />
     </>
-  )
-}
-
-/** Rating summary and fit feedback. Photo reviews and moderation arrive with the reviews module (Phase 4). */
-function ReviewSummary({ rating, count, fit }: { rating: number; count: number; fit: string }) {
-  if (!rating) {
-    return null
-  }
-  const fitSplit = fit === "Oversized" ? [8, 81, 11] : [12, 79, 9]
-  const labels = ["Runs small", "True to size", "Runs large"]
-  return (
-    <section className="mx-auto max-w-[1280px] px-4 pt-section" aria-labelledby="reviews-heading">
-      <h2 id="reviews-heading" className="display mb-4 text-[24px]">
-        Reviews
-      </h2>
-      <div className="grid gap-6 rounded-lg bg-surface p-5 md:grid-cols-2">
-        <div>
-          <p className="display text-[40px] leading-none">{rating.toFixed(1)}</p>
-          <p className="mt-1 text-[13px] text-muted">from {count.toLocaleString("en-IN")} verified buyers</p>
-        </div>
-        <div className="space-y-2">
-          <p className="label">How it fits</p>
-          {labels.map((label, i) => (
-            <div key={label} className="grid grid-cols-[100px_1fr_40px] items-center gap-2 text-[13px]">
-              <span>{label}</span>
-              <span className="h-[6px] overflow-hidden rounded-[3px] bg-tile">
-                <span className="block h-full bg-ink" style={{ width: `${fitSplit[i]}%` }} />
-              </span>
-              <span className="text-right tabular-nums text-muted">{fitSplit[i]}%</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
   )
 }

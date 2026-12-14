@@ -1,5 +1,7 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
+import { GEB_OPS_MODULE } from "../modules/geb-ops"
+import type GebOpsModuleService from "../modules/geb-ops/service"
 import { tryNormalizeDigits10 } from "./phone"
 
 export type PublicOrderLine = {
@@ -45,6 +47,12 @@ export type PublicOrderView = {
   }
   shipping_method_label: string
   estimated_delivery: string
+  shipment?: {
+    courier: string
+    awb: string
+    status: string
+    tracking_url: string | null
+  } | null
   items: PublicOrderLine[]
   item_subtotal: number
   discount_total: number
@@ -249,6 +257,48 @@ function formatRawOrder(order: any): PublicOrderView {
   }
 }
 
+async function attachShipment(
+  container: MedusaContainer,
+  view: PublicOrderView
+): Promise<PublicOrderView> {
+  try {
+    const ops = container.resolve<GebOpsModuleService>(GEB_OPS_MODULE)
+    const rows = await ops.listShipments({ order_id: view.id }, { take: 1 })
+    const ship = rows[0]
+    if (!ship) {
+      return { ...view, shipment: null }
+    }
+    const updatedTimeline = view.timeline.map((step) => {
+      if (step.key === "warehouse") {
+        return { ...step, state: "done" as const }
+      }
+      if (step.key === "shipped") {
+        return {
+          ...step,
+          state: ship.status === "delivered" ? ("done" as const) : ("current" as const),
+          detail: `${ship.courier} · AWB ${ship.awb}`,
+        }
+      }
+      if (step.key === "delivered" && ship.status === "delivered") {
+        return { ...step, state: "done" as const }
+      }
+      return step
+    })
+    return {
+      ...view,
+      shipment: {
+        courier: ship.courier,
+        awb: ship.awb,
+        status: ship.status,
+        tracking_url: ship.tracking_url ?? null,
+      },
+      timeline: updatedTimeline,
+    }
+  } catch {
+    return { ...view, shipment: null }
+  }
+}
+
 export async function retrievePublicOrderById(
   container: MedusaContainer,
   orderId: string
@@ -263,7 +313,7 @@ export async function retrievePublicOrderById(
   if (!order) {
     throw new MedusaError(MedusaError.Types.NOT_FOUND, "Order not found.")
   }
-  return formatRawOrder(order)
+  return attachShipment(container, formatRawOrder(order))
 }
 
 export async function listCustomerPublicOrders(
@@ -276,9 +326,10 @@ export async function listCustomerPublicOrders(
     fields: ORDER_GRAPH_FIELDS,
     filters: { customer_id: customerId },
   })
-  return (data ?? [])
+  const rawList = (data ?? [])
     .map((o) => formatRawOrder(o))
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+  return Promise.all(rawList.map((v) => attachShipment(container, v)))
 }
 
 export async function lookupOrderByNumberAndPhone(
@@ -327,5 +378,5 @@ export async function lookupOrderByNumberAndPhone(
     )
   }
 
-  return formatRawOrder(order)
+  return attachShipment(container, formatRawOrder(order))
 }

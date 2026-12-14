@@ -52,6 +52,11 @@ export function OrderStatusCard({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            {order.shipment?.awb && (
+              <Chip variant="solid">
+                {order.shipment.courier} · AWB {order.shipment.awb}
+              </Chip>
+            )}
             {order.payment_method === "cod" ? (
               <Chip variant="info">Cash on Delivery · OTP Verified</Chip>
             ) : (
@@ -102,16 +107,22 @@ export function OrderStatusCard({
           })}
         </ol>
 
-        {showTrackAction && digits10 && (
-          <div className="mt-4 border-t border-line pt-4">
+        <div className="mt-4 flex flex-wrap gap-4 border-t border-line pt-4">
+          {showTrackAction && digits10 && (
             <Link
               href={`/track?order=${encodeURIComponent(order.order_number)}&phone=${encodeURIComponent(digits10)}`}
               className="inline-flex h-touch items-center gap-2 text-[14px] font-bold underline underline-offset-4"
             >
               <Icon name="truck" size={18} /> Open live tracking link
             </Link>
-          </div>
-        )}
+          )}
+          <Link
+            href={`/orders/${order.id}/invoice`}
+            className="inline-flex h-touch items-center gap-2 text-[14px] font-bold underline underline-offset-4"
+          >
+            Download GST Tax Invoice
+          </Link>
+        </div>
       </section>
 
       <div className="grid gap-6 md:grid-cols-[1.2fr_0.8fr]">

@@ -4,8 +4,8 @@ A mobile-first D2C apparel store for India. This monorepo contains:
 
 | Path | What it is |
 | --- | --- |
-| `apps/backend` | Medusa v2 commerce engine (Node, PostgreSQL 16, Redis) with Medusa Admin at `/app`, phone OTP auth (`MSG91` + test fallback), Razorpay & COD payment providers |
-| `apps/storefront` | Next.js 16 App Router storefront, Tailwind v4, built to the GEB design system (Home, PLP, PDP, Cart, Checkout, Account, Order Tracking) |
+| `apps/backend` | Medusa v2 commerce engine (Node, PostgreSQL 16, Redis) with Medusa Admin (`/app` + `/app/geb-ops`), phone OTP auth, Razorpay & COD payments, GST invoices, Shiprocket logistics, returns, loyalty & CRM |
+| `apps/storefront` | Next.js 16 App Router storefront, Tailwind v4, built to the GEB design system (Home, PLP, PDP + Reviews, Cart, Checkout, GST Invoice, Account + Returns/Wallet/Tickets, Order Tracking) |
 | `packages/tokens` | GEB design tokens (`geb.tokens.json`, W3C format) compiled to a Tailwind theme |
 
 ## Requirements

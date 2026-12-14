@@ -3,6 +3,7 @@
 import clsx from "clsx"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
+import { subscribeBackInStockAction } from "@/lib/data/hub"
 import { formatINR } from "@/lib/format"
 import { stockForColour, variantFor, type GebProduct } from "@/lib/product"
 import { WHATSAPP_NUMBER } from "@/lib/medusa"
@@ -42,6 +43,7 @@ export function ProductDetail({
   const [size, setSize] = useState<string | null>(product.sizes.length === 1 ? product.sizes[0] : null)
   const [sizeError, setSizeError] = useState(false)
   const [chartOpen, setChartOpen] = useState(false)
+  const [notifyPhone, setNotifyPhone] = useState("")
   const [notified, setNotified] = useState(false)
   const [showSticky, setShowSticky] = useState(false)
   const actionsRef = useRef<HTMLDivElement>(null)
@@ -187,10 +189,16 @@ export function ProductDetail({
           {soldOut && (
             <form
               className="space-y-2 rounded-lg bg-surface p-4"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault()
-                // Phase 4: stored as a back-in-stock subscription and sent on restock via WhatsApp/email.
                 setNotified(true)
+                await subscribeBackInStockAction({
+                  productHandle: product.handle,
+                  productTitle: product.title,
+                  colour,
+                  size: size ?? "",
+                  phone: notifyPhone,
+                }).catch(() => {})
               }}
             >
               <p className="text-[14px] font-semibold">
@@ -209,6 +217,8 @@ export function ProductDetail({
                     inputMode="numeric"
                     required
                     pattern="[6-9][0-9]{9}"
+                    value={notifyPhone}
+                    onChange={(e) => setNotifyPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                     placeholder="10-digit mobile"
                     className="h-input min-w-0 flex-1 rounded-sm border border-line bg-surface px-3 text-[15px]"
                   />

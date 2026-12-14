@@ -13,7 +13,13 @@ import {
   verifyOtpLoginAction,
   type CustomerProfileView,
 } from "@/lib/data/auth"
-import type { OrderSummaryView } from "@/lib/data/orders"
+import {
+  createSupportTicketAction,
+  requestReturnOrExchangeAction,
+  type CustomerHubView,
+  type ReturnRequestView,
+} from "@/lib/data/hub"
+import type { OrderLineView, OrderSummaryView } from "@/lib/data/orders"
 import { formatINR } from "@/lib/format"
 import {
   INDIAN_STATES,
@@ -27,6 +33,7 @@ import { useWishlist } from "../product/wishlist"
 import { Button, LinkButton } from "../ui/button"
 import { Chip, Notice } from "../ui/chip"
 import { Icon } from "../ui/icon"
+import { Sheet } from "../ui/sheet"
 import { TeeArt } from "../ui/tee-art"
 
 const SAVED_SIZES_KEY = "geb_my_sizes"
@@ -38,15 +45,33 @@ const SIZE_CATEGORIES = [
   { handle: "bottomwear", label: "Bottomwear" },
 ] as const
 
-type AccountTab = "orders" | "addresses" | "wishlist" | "profile"
+type AccountTab =
+  | "orders"
+  | "returns"
+  | "rewards"
+  | "addresses"
+  | "wishlist"
+  | "support"
+  | "profile"
+
+const EMPTY_HUB: CustomerHubView = {
+  points_balance: 0,
+  wallet_balance: 0,
+  referral_code: "GEB-CREW",
+  ledger: [],
+  returns: [],
+  tickets: [],
+}
 
 export function AccountClient({
   initialCustomer,
   initialOrders,
+  initialHub,
   catalog,
 }: {
   initialCustomer: CustomerProfileView | null
   initialOrders: OrderSummaryView[]
+  initialHub?: CustomerHubView | null
   catalog: GebProduct[]
 }) {
   const { refresh } = useCart()
@@ -56,7 +81,12 @@ export function AccountClient({
     initialCustomer
   )
   const [orders, setOrders] = useState<OrderSummaryView[]>(initialOrders)
+  const [hub, setHub] = useState<CustomerHubView>(initialHub ?? EMPTY_HUB)
   const [tab, setTab] = useState<AccountTab>("orders")
+  const [returnTarget, setReturnTarget] = useState<{
+    order: OrderSummaryView
+    item: OrderLineView
+  } | null>(null)
 
   // Sign-in form state
   const [phone, setPhone] = useState("")
@@ -147,10 +177,17 @@ export function AccountClient({
         /* ignore */
       }
 
-      // Reload orders after sign-in (includes any merged guest orders)
-      const { getMyOrders } = await import("@/lib/data/orders")
-      const myOrders = await getMyOrders()
+      // Reload orders & hub after sign-in (includes any merged guest orders & points)
+      const [{ getMyOrders }, { getCustomerHub }] = await Promise.all([
+        import("@/lib/data/orders"),
+        import("@/lib/data/hub"),
+      ])
+      const [myOrders, myHub] = await Promise.all([
+        getMyOrders(),
+        getCustomerHub(),
+      ])
       setOrders(myOrders)
+      setHub(myHub ?? EMPTY_HUB)
       await refresh().catch(() => {})
     })
   }
@@ -355,11 +392,14 @@ export function AccountClient({
         {(
           [
             { id: "orders", label: `Orders (${orders.length})` },
+            { id: "returns", label: `Returns (${hub.returns.length})` },
+            { id: "rewards", label: `Wallet & Points (${hub.points_balance} pts)` },
             { id: "addresses", label: `Addresses (${customer.addresses.length})` },
             {
               id: "wishlist",
               label: `Wishlist & Sizes (${wishProducts.length})`,
             },
+            { id: "support", label: `Support (${hub.tickets.length})` },
             { id: "profile", label: "Profile & Privacy" },
           ] as const
         ).map((item) => (
@@ -382,7 +422,15 @@ export function AccountClient({
       </div>
 
       <div className="mt-6">
-        {tab === "orders" && <OrdersTab orders={orders} />}
+        {tab === "orders" && (
+          <OrdersTab
+            orders={orders}
+            returns={hub.returns}
+            onStartReturn={(order, item) => setReturnTarget({ order, item })}
+          />
+        )}
+        {tab === "returns" && <ReturnsTab returns={hub.returns} />}
+        {tab === "rewards" && <RewardsTab hub={hub} />}
         {tab === "addresses" && (
           <AddressesTab customer={customer} onCustomerChange={setCustomer} />
         )}
@@ -410,6 +458,15 @@ export function AccountClient({
             }}
           />
         )}
+        {tab === "support" && (
+          <SupportTab
+            hub={hub}
+            orders={orders}
+            onTicketCreated={(ticket) =>
+              setHub((prev) => ({ ...prev, tickets: [ticket, ...prev.tickets] }))
+            }
+          />
+        )}
         {tab === "profile" && (
           <ProfileAndPrivacyTab
             customer={customer}
@@ -419,11 +476,29 @@ export function AccountClient({
           />
         )}
       </div>
+
+      <ReturnRequestSheet
+        target={returnTarget}
+        onClose={() => setReturnTarget(null)}
+        onCreated={(ret) => {
+          setHub((prev) => ({ ...prev, returns: [ret, ...prev.returns] }))
+          setReturnTarget(null)
+          setTab("returns")
+        }}
+      />
     </div>
   )
 }
 
-function OrdersTab({ orders }: { orders: OrderSummaryView[] }) {
+function OrdersTab({
+  orders,
+  returns,
+  onStartReturn,
+}: {
+  orders: OrderSummaryView[]
+  returns: ReturnRequestView[]
+  onStartReturn: (order: OrderSummaryView, item: OrderLineView) => void
+}) {
   if (!orders.length) {
     return (
       <div className="rounded-lg border border-line bg-surface p-8 text-center">
@@ -459,7 +534,10 @@ function OrdersTab({ orders }: { orders: OrderSummaryView[] }) {
                   · Est. delivery {order.estimated_delivery}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {order.shipment?.awb && (
+                  <Chip variant="solid">AWB {order.shipment.awb}</Chip>
+                )}
                 {order.payment_method === "cod" ? (
                   <Chip variant="info">COD · {formatINR(order.total)}</Chip>
                 ) : (
@@ -468,43 +546,433 @@ function OrdersTab({ orders }: { orders: OrderSummaryView[] }) {
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap gap-3">
-                {order.items.map((item) => (
-                  <div key={item.id} className="flex items-center gap-2">
-                    <TeeArt
-                      hex={item.colour_hex}
-                      className="h-[52px] w-[42px] rounded-xs"
-                    />
-                    <div className="text-[13px]">
-                      <p className="font-semibold">{item.title}</p>
-                      <p className="text-[12px] text-muted">
-                        {item.size} · Qty {item.quantity}
-                      </p>
+            <div className="mt-3 space-y-3">
+              {order.items.map((item) => {
+                const existingReturn = returns.find(
+                  (r) => r.order_id === order.id && r.line_item_id === item.id
+                )
+                return (
+                  <div
+                    key={item.id}
+                    className="flex flex-wrap items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3">
+                      <TeeArt
+                        hex={item.colour_hex}
+                        className="h-[56px] w-[44px] rounded-xs"
+                      />
+                      <div className="text-[13px]">
+                        <p className="font-semibold">{item.title}</p>
+                        <p className="text-[12px] text-muted">
+                          {item.size ? `Size ${item.size} · ` : ""}Qty {item.quantity}
+                        </p>
+                      </div>
                     </div>
+                    {existingReturn ? (
+                      <Chip variant="info">
+                        {existingReturn.type === "exchange"
+                          ? `Exchange -> ${existingReturn.exchange_size}`
+                          : "Return"}{" "}
+                        · {existingReturn.pickup_awb}
+                      </Chip>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onStartReturn(order, item)}
+                        data-testid="start-return-btn"
+                        className="text-[12px] font-bold underline underline-offset-4"
+                      >
+                        Return / Exchange size
+                      </button>
+                    )}
                   </div>
-                ))}
-              </div>
+                )
+              })}
+            </div>
 
-              <div className="flex gap-3 text-[13px] font-bold">
-                <Link
-                  href={`/track?order=${encodeURIComponent(order.order_number)}&phone=${encodeURIComponent(digits10)}`}
-                  className="inline-flex h-touch items-center gap-1 rounded-pill border-2 border-ink px-4"
-                >
-                  <Icon name="truck" size={16} /> Track
-                </Link>
-                <Link
-                  href={`/checkout/confirmation/${order.id}`}
-                  className="inline-flex h-touch items-center px-2 underline underline-offset-4"
-                >
-                  Receipt
-                </Link>
-              </div>
+            <div className="mt-4 flex flex-wrap gap-3 border-t border-line pt-3 text-[13px] font-bold">
+              <Link
+                href={`/track?order=${encodeURIComponent(order.order_number)}&phone=${encodeURIComponent(digits10)}`}
+                className="inline-flex h-touch items-center gap-1 rounded-pill border-2 border-ink px-4"
+              >
+                <Icon name="truck" size={16} /> Track
+              </Link>
+              <Link
+                href={`/orders/${order.id}/invoice`}
+                className="inline-flex h-touch items-center px-2 underline underline-offset-4"
+              >
+                GST Invoice
+              </Link>
+              <Link
+                href={`/checkout/confirmation/${order.id}`}
+                className="inline-flex h-touch items-center px-2 underline underline-offset-4"
+              >
+                Summary
+              </Link>
             </div>
           </li>
         )
       })}
     </ul>
+  )
+}
+
+function ReturnRequestSheet({
+  target,
+  onClose,
+  onCreated,
+}: {
+  target: { order: OrderSummaryView; item: OrderLineView } | null
+  onClose: () => void
+  onCreated: (ret: ReturnRequestView) => void
+}) {
+  const [reqType, setReqType] = useState<"exchange" | "refund">("exchange")
+  const [exchangeSize, setExchangeSize] = useState("L")
+  const [refundDest, setRefundDest] = useState<"wallet" | "source">("wallet")
+  const [reason, setReason] = useState("Size runs slightly different than expected")
+  const [err, setErr] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!target) return
+    setErr(null)
+    startTransition(async () => {
+      const res = await requestReturnOrExchangeAction({
+        orderId: target.order.id,
+        lineItemId: target.item.id,
+        type: reqType,
+        exchangeSize: reqType === "exchange" ? exchangeSize : undefined,
+        refundDestination: reqType === "refund" ? refundDest : undefined,
+        reason,
+      })
+      if (!res.ok) {
+        setErr(res.error)
+        return
+      }
+      onCreated(res.returnRequest)
+    })
+  }
+
+  return (
+    <Sheet
+      open={Boolean(target)}
+      onClose={onClose}
+      title="Return or Exchange"
+      side="bottom"
+    >
+      {target && (
+        <form
+          onSubmit={handleSubmit}
+          className="mx-auto max-w-[460px] space-y-4"
+        >
+          <p className="text-[13px] text-muted">
+            Order <strong>#{target.order.order_number}</strong> · {target.item.title}
+          </p>
+          {err && <Notice variant="warning">{err}</Notice>}
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setReqType("exchange")}
+              className={clsx(
+                "rounded-md border-2 p-3 text-left text-[13px] font-bold",
+                reqType === "exchange" ? "border-ink bg-surface" : "border-line"
+              )}
+            >
+              Size Exchange
+              <span className="block text-[11px] font-normal text-muted">
+                Free doorstep swap
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setReqType("refund")}
+              className={clsx(
+                "rounded-md border-2 p-3 text-left text-[13px] font-bold",
+                reqType === "refund" ? "border-ink bg-surface" : "border-line"
+              )}
+            >
+              Return for Refund
+              <span className="block text-[11px] font-normal text-muted">
+                Under 30% off items
+              </span>
+            </button>
+          </div>
+
+          {reqType === "exchange" ? (
+            <div>
+              <label htmlFor="ret-size" className="mb-1 block text-[12px] font-bold text-muted">
+                Select replacement size
+              </label>
+              <select
+                id="ret-size"
+                value={exchangeSize}
+                onChange={(e) => setExchangeSize(e.target.value)}
+                className="h-input w-full rounded-sm border border-line bg-surface px-3 text-[14px]"
+              >
+                {SIZE_OPTIONS.map((s) => (
+                  <option key={s} value={s}>
+                    Size {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <div>
+              <label htmlFor="ret-dest" className="mb-1 block text-[12px] font-bold text-muted">
+                Refund destination
+              </label>
+              <select
+                id="ret-dest"
+                value={refundDest}
+                onChange={(e) =>
+                  setRefundDest(e.target.value as "wallet" | "source")
+                }
+                className="h-input w-full rounded-sm border border-line bg-surface px-3 text-[14px]"
+              >
+                <option value="wallet">GEB Store Credit Wallet (instant on QC)</option>
+                <option value="source">Original payment method (3-5 bank days)</option>
+              </select>
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="ret-reason" className="mb-1 block text-[12px] font-bold text-muted">
+              Reason *
+            </label>
+            <input
+              id="ret-reason"
+              required
+              minLength={3}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              className="h-input w-full rounded-sm border border-line bg-surface px-3 text-[14px]"
+            />
+          </div>
+
+          <Button
+            type="submit"
+            disabled={pending}
+            data-testid="submit-return-btn"
+            className="w-full"
+          >
+            {pending ? "Booking reverse pickup…" : "Book reverse pickup"}
+          </Button>
+        </form>
+      )}
+    </Sheet>
+  )
+}
+
+function ReturnsTab({ returns }: { returns: ReturnRequestView[] }) {
+  if (!returns.length) {
+    return (
+      <div className="rounded-lg border border-line bg-surface p-6 text-[14px] text-muted">
+        No return or exchange requests yet. You can request a free size exchange or
+        return from any eligible order within 7 days of delivery.
+      </div>
+    )
+  }
+
+  return (
+    <ul className="space-y-3">
+      {returns.map((r) => (
+        <li
+          key={r.id}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4 text-[13px]"
+        >
+          <div>
+            <p className="font-bold">
+              #{r.order_number} · {r.item_title}
+            </p>
+            <p className="text-muted">
+              {r.type === "exchange"
+                ? `Exchange for Size ${r.exchange_size}`
+                : `Refund ${formatINR(r.amount)} to ${r.refund_destination === "wallet" ? "GEB Wallet" : "original source"}`}
+              {" · "}Reason: {r.reason}
+            </p>
+            {r.pickup_awb && (
+              <p className="mt-1 font-mono text-[12px] font-bold">
+                Reverse pickup AWB: {r.pickup_awb} ({r.pickup_courier})
+              </p>
+            )}
+          </div>
+          <Chip variant={r.status === "completed" ? "success" : "info"}>
+            {r.status.replace("_", " ")}
+          </Chip>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function RewardsTab({ hub }: { hub: CustomerHubView }) {
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      <section className="space-y-4 rounded-lg border border-line bg-surface p-5">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-md bg-ground p-4">
+            <p className="text-[12px] font-bold text-muted">Store Credit Wallet</p>
+            <p className="display mt-1 text-[28px]">
+              {formatINR(hub.wallet_balance)}
+            </p>
+          </div>
+          <div className="rounded-md bg-ground p-4">
+            <p className="text-[12px] font-bold text-muted">GEB Loyalty Points</p>
+            <p className="display mt-1 text-[28px]" data-testid="loyalty-points">
+              {hub.points_balance}
+            </p>
+          </div>
+        </div>
+        <div className="rounded-md border border-dashed border-ink p-3 text-[13px]">
+          <p className="font-bold">Your referral code: {hub.referral_code}</p>
+          <p className="mt-0.5 text-muted">
+            Earn 5 GEB Points per ₹100 spent on every drop.
+          </p>
+        </div>
+      </section>
+
+      <section className="rounded-lg border border-line bg-surface p-5">
+        <h2 className="display text-[18px]">Rewards & Wallet History</h2>
+        {!hub.ledger.length ? (
+          <p className="mt-2 text-[13px] text-muted">
+            Points appear here automatically as soon as you place an order.
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line text-[13px]">
+            {hub.ledger.map((entry) => (
+              <li
+                key={entry.id}
+                className="flex items-center justify-between py-2.5"
+              >
+                <span>{entry.reason}</span>
+                <span className="font-bold text-success-text">
+                  +{entry.kind === "wallet" ? formatINR(entry.delta) : `${entry.delta} pts`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  )
+}
+
+function SupportTab({
+  hub,
+  orders,
+  onTicketCreated,
+}: {
+  hub: CustomerHubView
+  orders: OrderSummaryView[]
+  onTicketCreated: (t: CustomerHubView["tickets"][number]) => void
+}) {
+  const [orderNum, setOrderNum] = useState(orders[0]?.order_number ?? "")
+  const [subject, setSubject] = useState("")
+  const [message, setMessage] = useState("")
+  const [err, setErr] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setErr(null)
+    startTransition(async () => {
+      const res = await createSupportTicketAction({
+        orderNumber: orderNum,
+        subject,
+        message,
+      })
+      if (!res.ok) {
+        setErr(res.error)
+        return
+      }
+      onTicketCreated(res.ticket)
+      setSubject("")
+      setMessage("")
+    })
+  }
+
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-3 rounded-lg border border-line bg-surface p-5"
+      >
+        <h2 className="display text-[18px]">Raise a support ticket</h2>
+        <p className="text-[12px] text-muted">24-hour response SLA from our Bengaluru crew.</p>
+        {err && <Notice variant="warning">{err}</Notice>}
+        <div>
+          <label htmlFor="tkt-order" className="mb-1 block text-[12px] font-bold text-muted">
+            Order number (optional)
+          </label>
+          <input
+            id="tkt-order"
+            value={orderNum}
+            onChange={(e) => setOrderNum(e.target.value)}
+            placeholder="GEB-0001"
+            className="h-input w-full rounded-sm border border-line bg-surface px-3 text-[14px]"
+          />
+        </div>
+        <div>
+          <label htmlFor="tkt-sub" className="mb-1 block text-[12px] font-bold text-muted">
+            Subject *
+          </label>
+          <input
+            id="tkt-sub"
+            required
+            minLength={3}
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            placeholder="Need address landmark update"
+            className="h-input w-full rounded-sm border border-line bg-surface px-3 text-[14px]"
+          />
+        </div>
+        <div>
+          <label htmlFor="tkt-msg" className="mb-1 block text-[12px] font-bold text-muted">
+            Details *
+          </label>
+          <textarea
+            id="tkt-msg"
+            required
+            minLength={5}
+            rows={3}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            className="w-full rounded-sm border border-line bg-surface p-3 text-[14px]"
+          />
+        </div>
+        <Button type="submit" disabled={pending}>
+          {pending ? "Submitting…" : "Submit ticket"}
+        </Button>
+      </form>
+
+      <section className="rounded-lg border border-line bg-surface p-5">
+        <h2 className="display text-[18px]">My tickets ({hub.tickets.length})</h2>
+        {!hub.tickets.length ? (
+          <p className="mt-2 text-[13px] text-muted">No open tickets.</p>
+        ) : (
+          <ul className="mt-3 space-y-3 text-[13px]">
+            {hub.tickets.map((t) => (
+              <li key={t.id} className="rounded-md border border-line p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold">{t.subject}</span>
+                  <Chip variant={t.status === "resolved" ? "success" : "warning"}>
+                    {t.status}
+                  </Chip>
+                </div>
+                <p className="mt-1 text-muted">{t.message}</p>
+                {t.resolution_note && (
+                  <p className="mt-1 font-semibold text-success-text">
+                    Reply: {t.resolution_note}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
   )
 }
 

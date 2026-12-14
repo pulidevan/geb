@@ -5,12 +5,17 @@ import {
   validateAndTransformBody,
   validateAndTransformQuery,
 } from "@medusajs/framework/http"
+import { AdminOpsActionBodySchema } from "./admin/geb-ops/actions/route"
 import { SendOtpBodySchema } from "./store/auth/otp/send/route"
 import { VerifyOtpBodySchema } from "./store/auth/otp/verify/route"
+import { BackInStockBodySchema } from "./store/back-in-stock/route"
 import { CheckoutShippingBodySchema } from "./store/carts/[id]/checkout-shipping/route"
+import { CreateReturnBodySchema } from "./store/customers/me/returns/route"
+import { CreateTicketBodySchema } from "./store/customers/me/tickets/route"
 import { TrackOrderQuerySchema } from "./store/orders/track/route"
 import { ConfirmCodBodySchema } from "./store/payments/cod/confirm/route"
 import { VerifyRazorpayBodySchema } from "./store/payments/razorpay/verify/route"
+import { CreateReviewBodySchema } from "./store/products-reviews/[handle]/route"
 
 // The product index declares filterable `status` and `sales_channel_ids`, so
 // the route narrows it to published products in the key's sales channels.
@@ -63,9 +68,58 @@ export default defineMiddlewares({
       middlewares: [authenticate("customer", ["bearer", "session"])],
     },
     {
+      method: ["GET"],
+      matcher: "/store/customers/me/hub",
+      middlewares: [authenticate("customer", ["bearer", "session"])],
+    },
+    {
+      method: ["POST"],
+      matcher: "/store/customers/me/returns",
+      middlewares: [
+        authenticate("customer", ["bearer", "session"]),
+        validateAndTransformBody(CreateReturnBodySchema),
+      ],
+    },
+    {
+      method: ["POST"],
+      matcher: "/store/customers/me/tickets",
+      middlewares: [
+        authenticate("customer", ["bearer", "session"]),
+        validateAndTransformBody(CreateTicketBodySchema),
+      ],
+    },
+    {
       method: ["POST"],
       matcher: "/store/carts/:id/checkout-shipping",
       middlewares: [validateAndTransformBody(CheckoutShippingBodySchema)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/store/back-in-stock",
+      middlewares: [validateAndTransformBody(BackInStockBodySchema)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/store/products-reviews/:handle",
+      middlewares: [
+        authenticate("customer", ["bearer", "session"], {
+          allowUnauthenticated: true,
+        }),
+        validateAndTransformBody(CreateReviewBodySchema),
+      ],
+    },
+    {
+      method: ["GET"],
+      matcher: "/admin/geb-ops",
+      middlewares: [authenticate("user", ["session", "bearer", "api-key"])],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/geb-ops/actions",
+      middlewares: [
+        authenticate("user", ["session", "bearer", "api-key"]),
+        validateAndTransformBody(AdminOpsActionBodySchema),
+      ],
     },
   ],
 })

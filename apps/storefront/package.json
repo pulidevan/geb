@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev -p 8000",
     "build": "next build",
-    "start": "next start -p 8000",
+    "start": "mkdir -p .next/standalone/apps/storefront/.next && cp -R .next/static .next/standalone/apps/storefront/.next/ && PORT=8000 node .next/standalone/apps/storefront/server.js",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test"
