@@ -55,6 +55,26 @@ const COLOUR_LOOKS: Record<
       labels: ["On model", "Front", "Back", "Detail"],
     },
   },
+  "night-shift-cuban-shirt": {
+    Black: {
+      urls: [
+        "/looks/night-shift-cuban-shirt-black-0.webp",
+        "/looks/night-shift-cuban-shirt-0.webp",
+        "/looks/night-shift-cuban-shirt-1.webp",
+        "/looks/night-shift-cuban-shirt-2.webp",
+      ],
+      labels: ["On model", "Front", "Back", "Detail"],
+    },
+    Navy: {
+      urls: [
+        "/looks/night-shift-cuban-shirt-0.webp",
+        "/looks/night-shift-cuban-shirt-1.webp",
+        "/looks/night-shift-cuban-shirt-2.webp",
+        "/looks/night-shift-cuban-shirt-3.webp",
+      ],
+      labels: ["Front", "Back", "Detail", "On model"],
+    },
+  },
 }
 
 function resolveColourLook(slug: string, colour?: string | null) {
