@@ -15,6 +15,7 @@ import {
   Toaster,
   toast,
 } from "@medusajs/ui"
+import { PublishButton } from "../../components/publish-button"
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react"
 
 type Sku = {
@@ -220,6 +221,7 @@ const CatalogCmsPage = () => {
             </Text>
           </div>
           <div className="flex gap-2">
+            <PublishButton />
             <Button size="small" variant="secondary" disabled={!data} onClick={() => data && downloadCsv(data.products)}>
               Export CSV
             </Button>

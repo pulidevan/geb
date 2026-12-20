@@ -7,6 +7,7 @@ import {
 } from "@medusajs/framework/http"
 import { AddVariantsBodySchema } from "./admin/geb-cms/products/[id]/variants/route"
 import { CreateCmsProductBodySchema } from "./admin/geb-cms/products/route"
+import { PublishBodySchema } from "./admin/geb-cms/publish/route"
 import { UpdateSkusBodySchema } from "./admin/geb-cms/skus/route"
 import { AdminOpsActionBodySchema } from "./admin/geb-ops/actions/route"
 import { AskConciergeBodySchema } from "./store/ai/concierge/route"
@@ -154,6 +155,14 @@ export default defineMiddlewares({
       middlewares: [
         authenticate("user", ["session", "bearer", "api-key"]),
         validateAndTransformBody(CreateCmsProductBodySchema),
+      ],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/geb-cms/publish",
+      middlewares: [
+        authenticate("user", ["session", "bearer", "api-key"]),
+        validateAndTransformBody(PublishBodySchema),
       ],
     },
     {
