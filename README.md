@@ -5,7 +5,8 @@ A mobile-first D2C apparel store for India. This monorepo contains:
 | Path | What it is |
 | --- | --- |
 | `apps/backend` | Medusa v2 commerce engine (Node, PostgreSQL 16, Redis) with Medusa Admin (`/app` + `/app/geb-ops`), phone OTP auth, Razorpay & COD payments, GST invoices, Shiprocket logistics, returns, loyalty & CRM |
-| `apps/storefront` | Next.js 16 App Router storefront, Tailwind v4, built to the GEB design system (Home, PLP, PDP + Reviews, Cart, Checkout, GST Invoice, Account + Returns/Wallet/Tickets, Order Tracking) |
+| `apps/storefront` | Next.js 16 App Router storefront, Tailwind v4, built to the GEB design system (Home, PLP, PDP + Reviews, Cart, Checkout, GST Invoice, Account + Returns/Wallet/Tickets, Order Tracking, Claude AI Stylist) |
+| `apps/mobile` | Native Flutter Android app (`in.geb.geb_mobile`) built with layered MVVM + Repository architecture, W3C GEB tokens, colour-aware lookbook galleries, Claude AI Stylist, Razorpay & OTP COD checkout, and Phone OTP Account Hub |
 | `packages/tokens` | GEB design tokens (`geb.tokens.json`, W3C format) compiled to a Tailwind theme |
 
 ## Requirements
@@ -51,6 +52,21 @@ pnpm e2e                         # needs backend :9000 and storefront :8000 runn
 ```
 
 The suite runs every test on a 390 px phone and on desktop: home, PDP price block, sold-out and Notify me, pincode check, size chart, cart (add, quantity, FIRST10, remove), filters, 404, phone OTP sign-in/sign-out, prepaid Razorpay checkout + order confirmation + guest order tracking, and COD checkout with OTP confirmation + silent account creation.
+
+## Android App (Flutter — `apps/mobile`)
+
+The native Flutter Android app connects directly to the live Cloud Run Medusa v2 API (`https://geb-backend-496850571144.asia-south1.run.app`) and storefront lookbook assets (`https://geb-storefront-496850571144.asia-south1.run.app`).
+
+```bash
+cd apps/mobile
+flutter pub get
+dart analyze --fatal-infos
+flutter test
+flutter run                          # launch on a connected Android device or emulator
+flutter build apk --release          # outputs build/app/outputs/flutter-apk/app-release.apk
+```
+
+To point the app at a local or custom backend, pass `--dart-define=GEB_BACKEND_URL=http://10.0.2.2:9000 --dart-define=GEB_STOREFRONT_URL=http://10.0.2.2:8000 --dart-define=GEB_PUBLISHABLE_KEY=<pk_...>`.
 
 ## Phase 2 integrations (MSG91 & Razorpay)
 

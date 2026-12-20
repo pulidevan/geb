@@ -2,6 +2,7 @@ packages:
   - "apps/*"
   - "packages/*"
   - "!apps/backend/.medusa/**"
+  - "!apps/mobile/**"
 
 # pnpm 10.x
 onlyBuiltDependencies:
