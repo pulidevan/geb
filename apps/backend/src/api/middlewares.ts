@@ -5,6 +5,9 @@ import {
   validateAndTransformBody,
   validateAndTransformQuery,
 } from "@medusajs/framework/http"
+import { AddVariantsBodySchema } from "./admin/geb-cms/products/[id]/variants/route"
+import { CreateCmsProductBodySchema } from "./admin/geb-cms/products/route"
+import { UpdateSkusBodySchema } from "./admin/geb-cms/skus/route"
 import { AdminOpsActionBodySchema } from "./admin/geb-ops/actions/route"
 import { AskConciergeBodySchema } from "./store/ai/concierge/route"
 import { SendOtpBodySchema } from "./store/auth/otp/send/route"
@@ -130,6 +133,35 @@ export default defineMiddlewares({
       middlewares: [
         authenticate("user", ["session", "bearer", "api-key"]),
         validateAndTransformBody(AdminOpsActionBodySchema),
+      ],
+    },
+    {
+      method: ["GET"],
+      matcher: "/admin/geb-cms",
+      middlewares: [authenticate("user", ["session", "bearer", "api-key"])],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/geb-cms/skus",
+      middlewares: [
+        authenticate("user", ["session", "bearer", "api-key"]),
+        validateAndTransformBody(UpdateSkusBodySchema),
+      ],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/geb-cms/products",
+      middlewares: [
+        authenticate("user", ["session", "bearer", "api-key"]),
+        validateAndTransformBody(CreateCmsProductBodySchema),
+      ],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/geb-cms/products/:id/variants",
+      middlewares: [
+        authenticate("user", ["session", "bearer", "api-key"]),
+        validateAndTransformBody(AddVariantsBodySchema),
       ],
     },
   ],

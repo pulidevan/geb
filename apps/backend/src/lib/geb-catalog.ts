@@ -523,12 +523,21 @@ export function stockFor(product: CatalogProduct, colourIndex: number, size: str
 }
 
 export function skuFor(product: CatalogProduct, colour: string, size: string): string {
-  const style = product.handle
+  return skuCode(product.handle, colour, size)
+}
+
+/**
+ * SKU = GEB-<style>-<colour>-<size>, e.g. night-shift-cuban-shirt / Black / M -> GEB-NSCS-BLA-M.
+ * Style is the first letter of each handle word, colour its first three letters.
+ */
+export function skuCode(handle: string, colour: string, size: string): string {
+  const style = handle
     .split("-")
+    .filter(Boolean)
     .map((part) => part[0])
     .join("")
     .toUpperCase()
-  return `GEB-${style}-${colour.slice(0, 3).toUpperCase()}-${size.replace(" ", "").toUpperCase()}`
+  return `GEB-${style}-${colour.replace(/\s+/g, "").slice(0, 3).toUpperCase()}-${size.replace(/\s+/g, "").toUpperCase()}`
 }
 
 /** Internal EAN-13 style barcode: 890 (India GS1 prefix) + 9 digits + check digit. */
