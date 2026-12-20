@@ -3,7 +3,7 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import {
   createInventoryLevelsWorkflow,
   createProductVariantsWorkflow,
-  updateProductOptionsWorkflow,
+  setProductProductOptionsWorkflow,
   updateProductsWorkflow,
 } from "@medusajs/medusa/core-flows"
 import {
@@ -71,19 +71,21 @@ export default async function phase5MonsoonBrownVariant({
   const existingColourValues = new Set<string>(
     (colourOption.values ?? []).map((v) => String(v.value))
   )
-  const mergedColours = Array.from(
-    new Set<string>([...desiredColours, ...existingColourValues])
-  )
 
   if (!existingColourValues.has("Brown")) {
-    await updateProductOptionsWorkflow(container).run({
+    await setProductProductOptionsWorkflow(container).run({
       input: {
-        selector: { id: String(colourOption.id) },
-        update: { values: mergedColours },
+        product_id: String(product.id),
+        update: [
+          {
+            product_option_id: String(colourOption.id),
+            add: [{ value: "Brown" }],
+          },
+        ],
       },
     })
     logger.info(
-      `Phase 5: added Brown option value to Monsoon Acid Wash Tee (${mergedColours.join(", ")})`
+      "Phase 5: created and linked Brown option value on Monsoon Acid Wash Tee"
     )
   }
 
