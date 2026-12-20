@@ -108,5 +108,22 @@ module.exports = defineConfig({
         ],
       },
     },
+    {
+      // Uploads are written to ./static and served at <backend>/static. On Cloud Run a
+      // Cloud Storage bucket is mounted at ./static so files survive deploys and are
+      // shared by every instance; the public backend URL makes the links work off-host.
+      resolve: "@medusajs/medusa/file",
+      options: {
+        providers: [
+          {
+            resolve: "@medusajs/medusa/file-local",
+            id: "local",
+            options: {
+              backend_url: `${(process.env.MEDUSA_BACKEND_URL || "http://localhost:9000").replace(/\/+$/, "")}/static`,
+            },
+          },
+        ],
+      },
+    },
   ],
 })
