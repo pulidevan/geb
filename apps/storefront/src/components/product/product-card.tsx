@@ -6,7 +6,7 @@ import type { GebProduct } from "@/lib/product"
 import { CardPrice, Rating } from "../ui/price"
 import { TileBadge } from "../ui/chip"
 import { Icon } from "../ui/icon"
-import { TeeArt } from "../ui/tee-art"
+import { ProductImage } from "../ui/product-image"
 import { QuickAdd } from "./quick-add"
 import { useWishlist } from "./wishlist"
 
@@ -15,22 +15,18 @@ export function ProductCard({ product, priority = false }: { product: GebProduct
   const [quickAdd, setQuickAdd] = useState(false)
   const { has, toggle } = useWishlist()
   const saved = has(product.handle)
-  const lead = product.colours[0]
 
   return (
     <article className="relative flex flex-col gap-[6px]" data-testid="product-card">
       <div
-        className="relative h-[214px] overflow-hidden rounded-sm md:h-[300px]"
+        className="relative aspect-square overflow-hidden rounded-sm"
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
       >
         <Link href={`/products/${product.handle}`} aria-hidden="true" tabIndex={-1} className="block h-full">
-          <TeeArt hex={lead?.hex ?? "#8A8780"} view={hover ? "back" : "front"} className="h-full w-full" />
+          <ProductImage product={product} priority={priority} index={hover ? 1 : 0} className="h-full w-full" />
           {priority && <span className="sr-only">Featured</span>}
         </Link>
-        <span className="pointer-events-none absolute left-2 top-2">
-          <TileBadge variant="fit">{product.fit}</TileBadge>
-        </span>
         <button
           type="button"
           aria-label={saved ? `Remove ${product.title} from wishlist` : `Save ${product.title} to wishlist`}
@@ -43,7 +39,7 @@ export function ProductCard({ product, priority = false }: { product: GebProduct
           </span>
         </button>
         {product.badge && (
-          <span className="pointer-events-none absolute bottom-2 left-2">
+          <span className="pointer-events-none absolute top-2 left-2">
             <TileBadge variant="promo">{product.badge}</TileBadge>
           </span>
         )}

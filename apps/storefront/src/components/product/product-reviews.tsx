@@ -18,16 +18,12 @@ const FIT_LABELS: Record<"small" | "true" | "large", string> = {
 export function ProductReviewsSection({
   productHandle,
   productTitle,
-  seedRating,
-  seedCount,
-  fit,
+  summary,
   initialReviews,
 }: {
   productHandle: string
   productTitle: string
-  seedRating: number
-  seedCount: number
-  fit: string
+  summary: import("@/lib/data/catalog").ReviewSummary
   initialReviews: ProductReviewView[]
 }) {
   const [reviews, setReviews] = useState<ProductReviewView[]>(initialReviews)
@@ -40,8 +36,9 @@ export function ProductReviewsSection({
   const [err, setErr] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
-  const totalCount = seedCount + reviews.length
-  const fitSplit = fit === "Oversized" ? [8, 81, 11] : [12, 79, 9]
+  const [stats, setStats] = useState(summary)
+  const responses = stats.fits.reduce((sum, count) => sum + count, 0)
+  const fitSplit = stats.fits.map((count) => responses ? Math.round(100 * count / responses) : 0)
   const labels = ["Runs small", "True to size", "Runs large"]
 
   function handleSubmit(e: React.FormEvent) {
@@ -59,6 +56,11 @@ export function ProductReviewsSection({
         setErr(res.error)
         return
       }
+      setStats((prev) => ({
+        count: prev.count + 1,
+        stars: prev.stars + res.review.rating,
+        fits: prev.fits.map((n, i) => n + Number(["small", "true", "large"][i] === res.review.fit_feedback)),
+      }))
       setReviews((prev) => [res.review, ...prev])
       setOpen(false)
       setTitle("")
@@ -80,36 +82,38 @@ export function ProductReviewsSection({
         </Button>
       </div>
 
-      <div className="grid gap-6 rounded-lg bg-surface p-5 md:grid-cols-2">
-        <div>
-          <p className="display text-[40px] leading-none">
-            {(seedRating || 4.7).toFixed(1)}
-          </p>
-          <p className="mt-1 text-[13px] text-muted">
-            from {totalCount.toLocaleString("en-IN")} verified buyers
-          </p>
+      {stats.count === 0 ? <p>No reviews yet. Share your experience.</p> : (
+        <div className="grid gap-6 rounded-lg bg-surface p-5 md:grid-cols-2">
+          <div>
+            <p className="display text-[40px] leading-none">
+              {(stats.stars / stats.count).toFixed(1)}
+            </p>
+            <p className="mt-1 text-[13px] text-muted">
+              {stats.count} {stats.count === 1 ? "review" : "reviews"}
+            </p>
+          </div>
+          <div className="space-y-2">
+            <p className="label">How it fits</p>
+            {labels.map((label, i) => (
+              <div
+                key={label}
+                className="grid grid-cols-[100px_1fr_40px] items-center gap-2 text-[13px]"
+              >
+                <span>{label}</span>
+                <span className="h-[6px] overflow-hidden rounded-[3px] bg-tile">
+                  <span
+                    className="block h-full bg-ink"
+                    style={{ width: `${fitSplit[i]}%` }}
+                  />
+                </span>
+                <span className="text-right tabular-nums text-muted">
+                  {fitSplit[i]}%
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="space-y-2">
-          <p className="label">How it fits</p>
-          {labels.map((label, i) => (
-            <div
-              key={label}
-              className="grid grid-cols-[100px_1fr_40px] items-center gap-2 text-[13px]"
-            >
-              <span>{label}</span>
-              <span className="h-[6px] overflow-hidden rounded-[3px] bg-tile">
-                <span
-                  className="block h-full bg-ink"
-                  style={{ width: `${fitSplit[i]}%` }}
-                />
-              </span>
-              <span className="text-right tabular-nums text-muted">
-                {fitSplit[i]}%
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
+      )}
 
       {reviews.length > 0 && (
         <ul className="mt-4 grid gap-3 md:grid-cols-2">

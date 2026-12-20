@@ -13,7 +13,7 @@ import { Button } from "../ui/button"
 import { Chip, Notice } from "../ui/chip"
 import { Icon, WhatsAppGlyph } from "../ui/icon"
 import { PriceBlock, Rating } from "../ui/price"
-import { TeeArt } from "../ui/tee-art"
+import { ProductGallery } from "../ui/product-image"
 import { PincodeCheck } from "./pincode-check"
 import { SizeChart } from "./size-chart"
 import { ColourSwatches, SizeSelector } from "./size-selector"
@@ -50,7 +50,7 @@ export function ProductDetail({
   const [showSticky, setShowSticky] = useState(false)
   const actionsRef = useRef<HTMLDivElement>(null)
 
-  const hex = product.colours.find((c) => c.name === colour)?.hex ?? "#8A8780"
+
   const stock = stockForColour(product, colour)
   const variant = size ? variantFor(product, colour, size) : undefined
   const left = size ? (stock[size] ?? 0) : 0
@@ -124,23 +124,7 @@ export function ProductDetail({
 
   return (
     <div className="md:grid md:grid-cols-[1.1fr_1fr] md:gap-10 md:px-4">
-      {/* Gallery: swipe on mobile, stacked on desktop */}
-      <section aria-label="Product images" className="relative">
-        <div className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto md:grid md:grid-cols-2 md:gap-2 md:overflow-visible">
-          {(["front", "back"] as const).map((view, i) => (
-            <TeeArt
-              key={view}
-              hex={hex}
-              view={view}
-              label={`${product.title} in ${colour}, ${view} view`}
-              className={clsx("aspect-[4/5] w-full shrink-0 snap-center md:rounded-sm", i === 0 && "md:col-span-2")}
-            />
-          ))}
-        </div>
-        <p className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-pill bg-ground/90 px-3 py-1 text-[12px] font-semibold md:hidden" aria-hidden="true">
-          Swipe for back
-        </p>
-      </section>
+      <ProductGallery product={product} colour={colour} />
 
       <section className="space-y-6 px-4 pt-5 md:sticky md:top-[72px] md:self-start md:px-0 md:pt-0">
         <div className="space-y-2">

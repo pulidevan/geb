@@ -12,6 +12,19 @@ function cachedGet<T>(path: string, query: Record<string, unknown>, revalidate: 
   return sdk.client.fetch<T>(path, { query, next: { revalidate, tags } } as unknown as FetchArgs)
 }
 
+export type ReviewSummary = { count: number, stars: number, fits: number[] }
+
+export async function reviewSummaries(): Promise<Record<string, ReviewSummary>> {
+  try {
+    const { summaries } = await cachedGet<{ summaries: Record<string, ReviewSummary> }>(
+      "/store/review-summaries", {}, 30, ["review-summaries"]
+    )
+    return summaries
+  } catch {
+    return {}
+  }
+}
+
 export async function getRegion(): Promise<HttpTypes.StoreRegion> {
   const { regions } = await cachedGet<{ regions: HttpTypes.StoreRegion[] }>("/store/regions", {}, 3600, ["regions"])
   const india = regions.find((r) => r.countries?.some((c) => c.iso_2 === "in")) ?? regions[0]
@@ -58,7 +71,14 @@ export async function listProducts(): Promise<GebProduct[]> {
     REVALIDATE,
     ["products"]
   )
-  return products.map(toGebProduct)
+  const summaries = await reviewSummaries()
+  return products.map((raw) => {
+    const product = toGebProduct(raw)
+    const summary = summaries[product.handle]
+    return summary?.count
+      ? { ...product, rating: summary.stars / summary.count, reviewCount: summary.count }
+      : product
+  })
 }
 
 export async function getProduct(handle: string): Promise<GebProduct | null> {

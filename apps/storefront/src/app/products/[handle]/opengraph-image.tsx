@@ -1,5 +1,4 @@
 import { ImageResponse } from "next/og"
-import { tshirtPath } from "@geb/tokens"
 import { getProduct } from "@/lib/data/catalog"
 
 export const size = { width: 1200, height: 630 }
@@ -8,14 +7,16 @@ export const contentType = "image/png"
 export default async function OgImage({ params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params
   const product = await getProduct(handle)
-  const hex = product?.colours[0]?.hex ?? "#111111"
+  const photo = product?.thumbnail || product?.images[0]
   return new ImageResponse(
     (
       <div style={{ display: "flex", width: "100%", height: "100%", background: "#F4F2EE", fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", width: 630, height: 630, background: "#E9E6DF", alignItems: "center", justifyContent: "center" }}>
-          <svg width="460" height="460" viewBox="0 0 100 100">
-            <path d={tshirtPath} fill={hex} />
-          </svg>
+          {photo ? (
+            <img src={photo} width={630} height={630} style={{ objectFit: "contain" }} alt="" />
+          ) : (
+            <div style={{ fontSize: 180, fontWeight: 900, color: "#FF5A1F" }}>GEB</div>
+          )}
         </div>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: 56, flex: 1 }}>
           <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: 2 }}>GEB</div>

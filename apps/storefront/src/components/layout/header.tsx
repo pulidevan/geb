@@ -25,13 +25,13 @@ export function Header({ nav, compact = false }: { nav: NavItem[]; compact?: boo
     <header className="sticky top-0 z-40 border-b border-line bg-ground">
       <div className="mx-auto flex h-[52px] max-w-[1280px] items-center justify-between px-1 md:px-4">
         <div className="flex items-center">
-          <IconButton aria-label="Open menu" onClick={() => setMenuOpen(true)} className="md:hidden">
+          <IconButton aria-label="Open menu" onClick={() => setMenuOpen(true)} className="lg:hidden">
             <Icon name="menu" />
           </IconButton>
           <IconButton aria-label="Search" onClick={() => setSearchOpen(true)}>
             <Icon name="search" />
           </IconButton>
-          <nav aria-label="Primary" className="ml-2 hidden gap-5 md:flex">
+          <nav aria-label="Primary" className="ml-2 hidden gap-5 lg:flex">
             {nav.slice(0, 5).map((item) => (
               <Link key={item.href} href={item.href} className="text-[14px] font-semibold hover:underline">
                 {item.label}
@@ -54,11 +54,11 @@ export function Header({ nav, compact = false }: { nav: NavItem[]; compact?: boo
             data-testid="open-ai-stylist"
             aria-label="Open GEB AI Stylist"
             onClick={() => openStylist()}
-            className="mr-1 inline-flex h-9 items-center gap-1.5 rounded-pill border border-line bg-surface px-3 text-[12px] font-bold hover:border-ink"
+            className="mr-1 hidden lg:inline-flex h-9 items-center gap-1.5 rounded-pill border border-line bg-surface px-3 text-[12px] font-bold hover:border-ink"
           >
             <Icon name="sparkle" size={15} />
             <span className="hidden sm:inline">AI Stylist</span>
-            <span className="sm:hidden">AI</span>
+
           </button>
           <IconButton aria-label="Account" onClick={() => router.push("/account")}>
             <Icon name="account" />
@@ -91,6 +91,16 @@ export function Header({ nav, compact = false }: { nav: NavItem[]; compact?: boo
             ))}
           </ul>
           <div className="mt-8 space-y-1 text-[14px]">
+            <button
+              type="button"
+              className="flex h-touch items-center gap-3"
+              onClick={() => {
+                setMenuOpen(false)
+                openStylist()
+              }}
+            >
+              <Icon name="sparkle" /> AI Stylist
+            </button>
             <Link href="/track" onClick={() => setMenuOpen(false)} className="flex h-touch items-center gap-3">
               <Icon name="truck" size={18} /> Track order
             </Link>

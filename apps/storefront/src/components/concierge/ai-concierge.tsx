@@ -17,7 +17,7 @@ import {
 import { formatINR } from "@/lib/format"
 import { Icon } from "../ui/icon"
 import { Sheet } from "../ui/sheet"
-import { TeeArt } from "../ui/tee-art"
+import { ProductImage } from "../ui/product-image"
 
 export type ConciergeProductContext = {
   productHandle: string
@@ -363,11 +363,7 @@ function AiStylistDrawer({
                       className="flex items-center gap-3 rounded-sm border border-line-panel bg-surface p-2.5 transition-colors hover:border-ink"
                     >
                       <div className="h-14 w-12 shrink-0 overflow-hidden rounded-xs border border-line-soft">
-                        <TeeArt
-                          hex={item.swatchHex}
-                          view="front"
-                          label={item.title}
-                          className="h-full w-full"
+                        <ProductImage handle={item.handle} className="h-full w-full"
                         />
                       </div>
                       <div className="min-w-0 flex-1">

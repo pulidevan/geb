@@ -118,8 +118,8 @@ export function toGebProduct(p: HttpTypes.StoreProduct): GebProduct {
     washCare: str(m.wash_care),
     modelInfo: str(m.model_info) || null,
     badge: str(m.badge) || null,
-    rating: num(m.rating),
-    reviewCount: num(m.review_count),
+    rating: 0,
+    reviewCount: 0,
     category: category ? { name: category.name, handle: category.handle } : null,
     collections: str(m.collections).split(",").filter(Boolean),
     colours: colours.length

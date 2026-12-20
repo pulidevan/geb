@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev -p 8000",
     "build": "next build",
-    "start": "mkdir -p .next/standalone/apps/storefront/.next && cp -R .next/static .next/standalone/apps/storefront/.next/ && PORT=8000 node --env-file-if-exists=.env.local .next/standalone/apps/storefront/server.js",
+    "start": "mkdir -p .next/standalone/apps/storefront/.next && cp -R .next/static .next/standalone/apps/storefront/.next/ && cp -R public .next/standalone/apps/storefront/ && PORT=8000 node --env-file-if-exists=.env.local .next/standalone/apps/storefront/server.js",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test"

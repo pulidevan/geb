@@ -13,9 +13,10 @@ export const metadata: Metadata = {
 
 export default async function ShopPage() {
   const products = await listProducts()
+  const colours = new Set(products.flatMap((p) => p.colours.map((c) => c.name)))
   return (
     <>
-      <CollectionHeader title="Shop all" blurb="Twenty styles, seven colours, zero filler." crumbs={[{ name: "Shop all", href: "/shop" }]} />
+      <CollectionHeader title="Shop all" blurb={`${products.length} ${products.length === 1 ? "style" : "styles"} in ${colours.size} ${colours.size === 1 ? "colour" : "colours"}`} crumbs={[{ name: "Shop all", href: "/shop" }]} />
       <ProductListing products={products} />
       <section className="gutter mx-auto max-w-[1280px] pt-section text-[13px] leading-[1.6] text-muted">
         <h2 className="label mb-2 text-ink">Streetwear, made in India</h2>

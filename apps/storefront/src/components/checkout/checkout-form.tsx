@@ -31,7 +31,7 @@ import { Button, LinkButton } from "../ui/button"
 import { Chip, Notice } from "../ui/chip"
 import { Icon } from "../ui/icon"
 import { Sheet } from "../ui/sheet"
-import { TeeArt } from "../ui/tee-art"
+import { ProductImage } from "../ui/product-image"
 
 declare global {
   interface Window {
@@ -1182,9 +1182,7 @@ function OrderSummaryPanel({
       <ul className="max-h-[280px] divide-y divide-line overflow-y-auto pr-1">
         {cart.lines.map((line) => (
           <li key={line.id} className="flex gap-3 py-3 first:pt-0">
-            <TeeArt
-              hex={line.colourHex}
-              className="h-[76px] w-[60px] shrink-0 rounded-sm"
+            <ProductImage handle={line.handle} className="h-[76px] w-[60px] shrink-0 rounded-sm"
             />
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13px] font-bold">{line.title}</p>

@@ -11,8 +11,6 @@ const HELP = [
 ]
 const COMPANY = [
   { label: "About GEB", href: "/pages/about" },
-  { label: "Stores", href: "/stores" },
-  { label: "Journal", href: "/journal" },
   { label: "Privacy", href: "/pages/privacy" },
   { label: "Terms", href: "/pages/terms" },
 ]

@@ -55,7 +55,8 @@
       "navy": { "$value": "#22314F", "$type": "color" },
       "olive": { "$value": "#5B6340", "$type": "color" },
       "rust": { "$value": "#9A3F1E", "$type": "color" },
-      "ash": { "$value": "#8A8780", "$type": "color" }
+      "ash": { "$value": "#8A8780", "$type": "color" },
+      "brown": { "$value": "#5C4033", "$type": "color" }
     }
   },
   "font": {

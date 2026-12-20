@@ -27,5 +27,6 @@ ENV NODE_ENV=production \
 WORKDIR /app
 COPY --from=build /repo/apps/storefront/.next/standalone ./
 COPY --from=build /repo/apps/storefront/.next/static ./apps/storefront/.next/static
+COPY --from=build /repo/apps/storefront/public ./apps/storefront/public
 EXPOSE 8080
 CMD ["node", "apps/storefront/server.js"]

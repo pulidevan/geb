@@ -7,7 +7,7 @@ import { LinkButton } from "../ui/button"
 import { Icon } from "../ui/icon"
 import { Notice } from "../ui/chip"
 import { Sheet } from "../ui/sheet"
-import { TeeArt } from "../ui/tee-art"
+import { ProductImage } from "../ui/product-image"
 import { useCart } from "./cart-provider"
 
 export function CartDrawer() {
@@ -78,7 +78,7 @@ export function CartDrawer() {
             {lines.map((line) => (
               <li key={line.id} className="flex gap-3 py-4 first:pt-0">
                 <Link href={`/products/${line.handle}`} onClick={() => setOpen(false)} className="shrink-0">
-                  <TeeArt hex={line.colourHex} className="h-[108px] w-[86px] rounded-sm" />
+                  <ProductImage handle={line.handle} className="h-[108px] w-[86px] rounded-sm" />
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <Link

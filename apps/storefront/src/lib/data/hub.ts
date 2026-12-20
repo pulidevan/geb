@@ -1,6 +1,6 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 import { MEDUSA_BACKEND_URL } from "../medusa"
 import { getCustomerToken } from "./auth"
 
@@ -330,6 +330,8 @@ export async function submitProductReviewAction(
   if (!res.ok || !body.review) {
     return { ok: false, error: body.message || "Could not submit review." }
   }
+  updateTag("review-summaries")
+  updateTag(`reviews:${handle}`)
   revalidatePath(`/products/${handle}`)
   return { ok: true, review: body.review }
 }

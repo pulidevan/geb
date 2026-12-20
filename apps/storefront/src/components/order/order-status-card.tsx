@@ -8,7 +8,7 @@ import { formatINR } from "@/lib/format"
 import { useCart } from "../cart/cart-provider"
 import { Chip } from "../ui/chip"
 import { Icon } from "../ui/icon"
-import { TeeArt } from "../ui/tee-art"
+import { ProductImage } from "../ui/product-image"
 
 export function ClearCartOnMount() {
   const { refresh } = useCart()
@@ -131,9 +131,7 @@ export function OrderStatusCard({
           <ul className="mt-3 divide-y divide-line">
             {order.items.map((item) => (
               <li key={item.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-                <TeeArt
-                  hex={item.colour_hex}
-                  className="h-[88px] w-[70px] shrink-0 rounded-sm"
+                <ProductImage handle={item.handle} className="h-[88px] w-[70px] shrink-0 rounded-sm"
                 />
                 <div className="flex min-w-0 flex-1 flex-col justify-between">
                   <div>

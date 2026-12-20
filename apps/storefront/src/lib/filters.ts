@@ -5,7 +5,7 @@ export type SortKey = "featured" | "newest" | "price-asc" | "price-desc" | "best
 export const SORTS: { key: SortKey; label: string }[] = [
   { key: "featured", label: "Featured" },
   { key: "newest", label: "Newest" },
-  { key: "best-selling", label: "Best selling" },
+  { key: "best-selling", label: "Most reviewed" },
   { key: "price-asc", label: "Price: low to high" },
   { key: "price-desc", label: "Price: high to low" },
 ]
@@ -82,7 +82,6 @@ export function applyFilters(products: GebProduct[], f: Filters) {
       sorted.sort((a, b) => b.price - a.price)
       break
     case "best-selling":
-      // Review count stands in for units sold until order analytics land (Phase 4).
       sorted.sort((a, b) => b.reviewCount - a.reviewCount)
       break
     default:

@@ -34,7 +34,7 @@ import { Button, LinkButton } from "../ui/button"
 import { Chip, Notice } from "../ui/chip"
 import { Icon } from "../ui/icon"
 import { Sheet } from "../ui/sheet"
-import { TeeArt } from "../ui/tee-art"
+import { ProductImage } from "../ui/product-image"
 
 const SAVED_SIZES_KEY = "geb_my_sizes"
 const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "2XL", "3XL"] as const
@@ -557,9 +557,7 @@ function OrdersTab({
                     className="flex flex-wrap items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-3">
-                      <TeeArt
-                        hex={item.colour_hex}
-                        className="h-[56px] w-[44px] rounded-xs"
+                      <ProductImage handle={item.handle} className="h-[56px] w-[44px] rounded-xs"
                       />
                       <div className="text-[13px]">
                         <p className="font-semibold">{item.title}</p>
@@ -1267,9 +1265,7 @@ function WishlistAndSizesTab({
             {wishProducts.map((p) => (
               <li key={p.id} className="flex items-center gap-3 py-3 first:pt-0">
                 <Link href={`/products/${p.handle}`} className="shrink-0">
-                  <TeeArt
-                    hex={p.colours[0]?.hex ?? "#111111"}
-                    className="h-[72px] w-[58px] rounded-xs"
+                  <ProductImage product={p} className="h-[72px] w-[58px] rounded-xs"
                   />
                 </Link>
                 <div className="min-w-0 flex-1">

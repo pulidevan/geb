@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { Breadcrumbs } from "@/components/plp/collection-header"
 import { ProductDetail } from "@/components/product/product-detail"
 import { ProductRail } from "@/components/product/product-rail"
+import { reviewSummaries } from "@/lib/data/catalog"
 import { ProductReviewsSection } from "@/components/product/product-reviews"
 import { RecentlyViewed } from "@/components/product/recently-viewed"
 import { getPolicies, getProduct, inCollection, listProducts } from "@/lib/data/catalog"
@@ -34,15 +35,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { handle } = await params
-  const [product, all, policies, liveReviews] = await Promise.all([
+  const [product, all, policies, liveReviews, summaries] = await Promise.all([
     getProduct(handle),
     listProducts(),
     getPolicies(),
     listProductReviews(handle),
+    reviewSummaries(),
   ])
   if (!product) {
     notFound()
   }
+
+  const summary = summaries[handle] ?? {
+    count: liveReviews.length,
+    stars: liveReviews.reduce((sum, review) => sum + review.rating, 0),
+    fits: ["small", "true", "large"].map((fit) => liveReviews.filter((r) => r.fit_feedback === fit).length),
+  }
+  product.reviewCount = summary.count
+  product.rating = summary.count ? summary.stars / summary.count : 0
 
   const url = `${SITE_URL}/products/${product.handle}`
   const ld = {
@@ -96,9 +106,7 @@ export default async function ProductPage({ params }: Props) {
       <ProductReviewsSection
         productHandle={product.handle}
         productTitle={product.title}
-        seedRating={product.rating}
-        seedCount={product.reviewCount}
-        fit={product.fit}
+        summary={summary}
         initialReviews={liveReviews}
       />
       <ProductRail title="Complete the look" products={completeTheLook} />

@@ -19,6 +19,7 @@ export const COLOURS: Record<string, string> = {
   Olive: "#5B6340",
   Rust: "#9A3F1E",
   Ash: "#8A8780",
+  Brown: "#5C4033",
 }
 
 export const CATEGORIES = [
@@ -161,7 +162,7 @@ export const CATALOG: CatalogProduct[] = [
     price: 1199,
     mrp: 1799,
     cost: 420,
-    colours: ["Ash", "Navy"],
+    colours: ["Brown", "Ash", "Navy"],
     badge: "Drop 12",
     rating: 4.7,
     reviews: 96,
