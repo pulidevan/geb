@@ -519,9 +519,8 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                               constraints: const BoxConstraints(minWidth: 48),
                               height: 46,
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
+                                horizontal: 14,
                               ),
-                              alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: selected
                                     ? GebColors.ink
@@ -536,20 +535,26 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                                   width: selected ? 2 : 1,
                                 ),
                               ),
-                              child: Text(
-                                s,
-                                style: GebTypography.body(
-                                  13.5,
-                                  weight: FontWeight.w700,
-                                  color: selected
-                                      ? GebColors.ground
-                                      : out
-                                      ? GebColors.subtle
-                                      : GebColors.ink,
-                                  decoration: out && !selected
-                                      ? TextDecoration.lineThrough
-                                      : null,
-                                ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: <Widget>[
+                                  Text(
+                                    s,
+                                    style: GebTypography.body(
+                                      13.5,
+                                      weight: FontWeight.w700,
+                                      color: selected
+                                          ? GebColors.ground
+                                          : out
+                                          ? GebColors.subtle
+                                          : GebColors.ink,
+                                      decoration: out && !selected
+                                          ? TextDecoration.lineThrough
+                                          : null,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           );

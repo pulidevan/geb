@@ -163,8 +163,10 @@ class GebProductCard extends StatelessWidget {
                 Positioned(
                   top: 8,
                   left: 8,
+                  right: 48,
                   child: Wrap(
                     spacing: 4,
+                    runSpacing: 4,
                     children: <Widget>[
                       Container(
                         padding: const EdgeInsets.symmetric(
